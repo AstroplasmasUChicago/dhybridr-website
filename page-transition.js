@@ -1,9 +1,10 @@
 (() => {
   const root = document.documentElement;
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   let restoring = false;
 
   function fadeIn() {
-    root.classList.add('page-enter');
+    if (motion.matches) root.classList.add('page-enter');
   }
 
   function isPageSwitch() {
@@ -13,6 +14,7 @@
       (type !== 'reload' && document.referrer.startsWith(location.origin + '/'));
   }
 
+  motion.addEventListener('change', () => root.classList.remove('page-enter'));
   window.addEventListener('pagehide', () => {
     root.classList.remove('page-enter');
     restoring = true;
