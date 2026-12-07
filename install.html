@@ -33,7 +33,7 @@
           <a href="#check">Check the build</a>
         </nav>
       </details>
-      <fieldset class="machines" hidden><legend id="machine-label">Instructions for</legend></fieldset>
+      <fieldset class="machines" data-default-machine="midway3" hidden><legend id="machine-label">Instructions for</legend></fieldset>
       <fieldset class="build-target" hidden>
         <legend>Build target</legend>
       </fieldset>
@@ -52,7 +52,6 @@
         <pre><code>git clone https://github.com/AstroplasmasUChicago/dHybridR.git
 cd dHybridR</code></pre>
         <h2 id="build">Build the executable</h2>
-        <p data-selection-hint hidden>Choose a machine to see its commands.</p>
         <p data-for="frontier-gpu" hidden>On a Frontier login node, install the pinned AdaptiveCpp compiler once, or set <code>ACPP_ROOT</code> to an existing matching installation.</p>
         <pre data-for="frontier-gpu" hidden><code>./machines/frontier/install-adaptivecpp-frontier.sh</code></pre>
         <p data-for="midway3 aurora frontier polaris" hidden>Use <a href="https://just.systems/man/en/">just</a> from the source directory. The recipe loads the compiler, MPI, and HDF5 environment for the 2D <span data-text="target"></span> build.</p>

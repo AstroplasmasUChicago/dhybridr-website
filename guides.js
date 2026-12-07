@@ -1,7 +1,7 @@
 (() => {
   const machines = {
-    midway2: { name: 'Midway2', targets: ['cpu'] },
     midway3: { name: 'Midway3', targets: ['cpu', 'gpu'] },
+    midway2: { name: 'Midway2', targets: ['cpu'] },
     aurora:  { name: 'Aurora', targets: ['cpu', 'gpu'] },
     frontier: { name: 'Frontier', targets: ['cpu', 'gpu'] },
     polaris: { name: 'Polaris', targets: ['cpu', 'gpu'] },
@@ -52,8 +52,7 @@
     const values = target ? content(key, target) : {
       buildSummary: 'Compile and check the 2D executable.',
       runSummary: 'Run the example and check the ion density.',
-      launchTitle: 'Launch the example',
-      checkResult: 'Run the check from the source directory after building the executable.'
+      launchTitle: 'Launch the example'
     };
     select.value = key;
     for (const input of picker.querySelectorAll('input')) input.checked = input.value === key;
@@ -136,7 +135,8 @@
     const query = new URLSearchParams(location.search);
     const requested = query.get('machine');
     const machine = location.hash === '#local' && !requested ? 'local' : requested;
-    choose(Object.hasOwn(machines, machine) ? machine : '', query.get('target'));
+    const key = Object.hasOwn(machines, machine) ? machine : (picker.dataset.defaultMachine || '');
+    choose(key, query.get('target'));
   }
   restore();
   window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
