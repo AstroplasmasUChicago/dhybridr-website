@@ -28,6 +28,11 @@
   padding: .08em .28em; border-radius: .22em; background: rgb(36 43 51 / 9%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-.guide details { margin: .55rem 0 1rem }
-.guide details > summary { width: fit-content; padding: .3rem 0; color: #405044; cursor: pointer }
+.guide details {
+  margin: .75rem 0 1rem; border: 1px solid #bfc5c2; border-radius: .35rem;
+  background: rgb(255 255 255 / 38%);
+}
+.guide details > summary { padding: .65rem .9rem; border-radius: inherit; color: #405044; cursor: pointer }
+.guide details > summary:hover { background: rgb(40 48 42 / 5%) }
+.guide details > :not(summary) { margin-inline: .9rem }
 .guide-next { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #cbd0c9 }
