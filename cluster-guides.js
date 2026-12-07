@@ -58,7 +58,7 @@ function clusterJob(machine, target, run) {
   }
   return {
     filename, launch: 'sbatch ' + filename,
-    queue: machine === 'midway3' ? 'squeue --me' : 'squeue -u "$USER"',
+    queue: machine === 'frontier' ? 'squeue -u "$USER"' : 'squeue --me',
     script: [
       '#!/bin/bash -l',
       '#SBATCH --job-name=dhr-first',
