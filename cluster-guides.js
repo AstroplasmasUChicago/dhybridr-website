@@ -1,21 +1,27 @@
 function clusterJob(machine, target, run) {
   const gpu = target === 'gpu';
-  const environment = [
-    'export DH_MODE=' + target + ' OMP_NUM_THREADS=1',
-    'source ../machines/' + machine + '/' + machine + '.sh'
-  ];
+  let environment;
+  if (machine === 'midway2') {
+    environment = ['module load hdf5/1.10.7+intelmpi-2018.2.199+intel-18.0'];
+  } else if (machine === 'midway3' && !gpu) {
+    environment = ['module load oneapi/2025.3 hdf5/2.1.1+oneapi-2025.3'];
+  } else if (machine === 'aurora') {
+    environment = ['module restore', 'module load hdf5'];
+  } else {
+    environment = ['DH_MODE=' + target + ' source ../machines/' + machine + '/' + machine + '.sh'];
+  }
   if (gpu) environment.push('export OMP_TARGET_OFFLOAD=MANDATORY');
 
   if (machine === 'aurora' || machine === 'polaris') {
     const polaris = machine === 'polaris';
     const filename = machine + '-' + target + '-first-run.pbs';
-    let launcher = 'mpiexec -n 1 --ppn 1';
+    let launcher = 'mpiexec -n 1';
     if (gpu) {
+      environment.push('export OMP_NUM_THREADS=1  # Use one CPU thread for this GPU run.');
       launcher += polaris
         ? ' --depth=1 --cpu-bind depth ../machines/polaris/polaris-gpu-bind.sh'
         : ' ../machines/aurora/gpu_tile_compact.sh';
     }
-    if (!polaris) environment.unshift('module restore');
     return {
       filename, launch: 'qsub -A YOUR_PROJECT ' + filename, queue: 'qstat -u "$USER"',
       script: [
@@ -27,8 +33,8 @@ function clusterJob(machine, target, run) {
         polaris ? '#PBS -l filesystems=home:eagle' : '#PBS -l filesystems=home:flare',
         '#PBS -j oe',
         '',
-        'set -e',
-        'cd "$PBS_O_WORKDIR"',
+        'set -e  # Stop if a setup command fails.',
+        'cd "$PBS_O_WORKDIR"  # Return to the directory where you ran qsub.',
         ...environment,
         launcher + ' ' + run
       ].join('\n')
@@ -63,8 +69,7 @@ function clusterJob(machine, target, run) {
       ...resources,
       '#SBATCH --time=00:20:00',
       '',
-      'set -e',
-      'cd "$SLURM_SUBMIT_DIR"',
+      'set -e  # Stop if a setup command fails.',
       ...environment,
       launcher + ' ' + run
     ].join('\n')

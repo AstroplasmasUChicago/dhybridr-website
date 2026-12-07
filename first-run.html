@@ -27,7 +27,8 @@
         <nav class="toc" aria-label="Page sections">
           <a href="#prepare">Prepare the run</a>
           <a href="#launch" data-text="launchTitle">Launch the example</a>
-          <a href="#output">Check the output</a>
+          <a href="#progress">Follow the run</a>
+          <a href="#output">View the HDF5 output</a>
         </nav>
       </details>
       <fieldset class="machines" hidden><legend id="machine-label">Instructions for</legend></fieldset>
@@ -45,7 +46,7 @@
       <article class="guide">
         <noscript><p>Enable JavaScript to select a machine and view its commands.</p></noscript>
         <h2 id="prepare">Prepare the run</h2>
-        <p>Start in the source directory with a <a href="install.html">built 2D executable</a>. The supplied <code>input/input</code> runs a 128 × 128 shock example for 128 steps on one MPI rank. Give it a fresh output directory.</p>
+        <p>After <a href="install.html">building dHybridR</a>, start in the <code>dHybridR</code> directory. The example in <code>input/input</code> runs a 128 × 128 shock simulation for 128 steps. Create a directory for its output.</p>
         <pre><code>mkdir first-run &amp;&amp; cd first-run</code></pre>
         <h2 id="launch" data-text="launchTitle">Launch the example</h2>
         <p data-selection-hint hidden>Choose a machine to see its commands.</p>
@@ -63,10 +64,12 @@
         </div>
         <pre class="machine-command" hidden><code data-text="launch"></code></pre>
         <p data-for="midway2 midway3 aurora frontier polaris" hidden>Use <code data-text="queue"></code> to check the job’s status.</p>
-        <h2 id="output">Check the output</h2>
-        <p>Look for <samp>Run terminated successfully</samp> in <code>run.log</code>. The final ion-density file records step 128.</p>
-        <pre><code>grep 'Run terminated successfully' run.log
-ls Output/Phase/x3x2x1/Sp1/dens_sp1_00000128.h5</code></pre>
+        <h2 id="progress">Follow the run</h2>
+        <p>Once the simulation starts, follow its progress from <code>first-run/</code>.<span data-for="local" hidden> Open a second terminal in that directory.</span></p>
+        <pre><code>tail -f run.log</code></pre>
+        <p>The <samp>ITER</samp> lines show the current step. A completed run prints <samp>Run terminated successfully</samp>. Press Ctrl+C at any time to leave the log view.</p>
+        <h2 id="output">View the HDF5 output</h2>
+        <p>To see the ion density shown below, open the last <code>.h5</code> file in <code>Output/Phase/x3x2x1/Sp1/</code> with the <a href="https://marketplace.visualstudio.com/items?itemName=h5web.vscode-h5web">H5Web extension for VS Code</a> and select <code>DATA</code>. To plot the output in Python, see the <a href="https://dhybridrpy.readthedocs.io/en/latest/examples/">dhybridrpy examples</a>.</p>
         <figure class="figure">
           <img src="assets/first-run-density.png" width="976" height="808" loading="lazy" decoding="async" alt="Ion density at step 128. A narrow, dense strip runs along the left edge of the simulation box.">
           <figcaption>At step 128, the ion density near the reflecting left wall is about twice the upstream density.</figcaption>
