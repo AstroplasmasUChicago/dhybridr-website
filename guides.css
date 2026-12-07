@@ -23,7 +23,11 @@
 }
 .copy-feedback:not(:empty) { padding: .18rem .5rem; border-radius: .2rem }
 .guide :is(pre, code, samp) { font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace }
-.guide p code, .guide p samp { font-size: .9rem; overflow-wrap: anywhere }
+.guide :is(p, summary) :is(code, samp) {
+  font-size: .9rem; overflow-wrap: anywhere;
+  padding: .08em .28em; border-radius: .22em; background: rgb(36 43 51 / 9%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 .guide details { margin: .55rem 0 1rem }
 .guide details > summary { width: fit-content; padding: .3rem 0; color: #405044; cursor: pointer }
 .guide-next { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #cbd0c9 }
