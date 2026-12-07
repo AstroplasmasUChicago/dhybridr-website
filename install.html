@@ -56,13 +56,15 @@ cd dHybridR</code></pre>
         <p><code>just</code> runs dHybridR’s build instructions.<span data-for="midway3 aurora frontier polaris" hidden> Choose CPU or GPU to match your simulation hardware.</span></p>
         <details id="install-just">
           <summary>Install <code>just</code> (one-time setup)</summary>
-          <p>Try <code>just --version</code>. If the command is missing, install <code>just</code> in your home directory using the <a href="https://just.systems/man/en/pre-built-binaries.html">official installer</a>.</p>
+          <p>Try <code>just --version</code>. If the command is missing, run the <a href="https://just.systems/man/en/pre-built-binaries.html">official installer</a> below. These commands also update <code>~/.bashrc</code> so Bash can find <code>just</code> next time.</p>
           <pre><code>mkdir -p "$HOME/.local/bin"
 curl --proto '=https' --tlsv1.2 -fsSL https://just.systems/install.sh \
   | bash -s -- --to "$HOME/.local/bin"
+just_path_line='export PATH="$HOME/.local/bin:$PATH"'
+grep -Fqx -s "$just_path_line" ~/.bashrc ||
+  printf '\n%s\n' "$just_path_line" &gt;&gt; ~/.bashrc
 export PATH="$HOME/.local/bin:$PATH"
 just --version</code></pre>
-          <p>To make <code>just</code> available at future logins, add the <code>export PATH</code> line to your shell’s startup file (<code>~/.bashrc</code> for Bash).</p>
         </details>
         <p data-for="frontier-gpu" hidden>On a Frontier login node, install the required AdaptiveCpp compiler once. If you already have that version, set <code>ACPP_ROOT</code> to its directory.</p>
         <pre data-for="frontier-gpu" hidden><code>./machines/frontier/install-adaptivecpp-frontier.sh</code></pre>
