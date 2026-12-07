@@ -1,4 +1,18 @@
 @font-face {
+  font-family: "OpenAI Preview";
+  src: local("OpenAI Sans Regular"), local("OpenAISans-Regular"),
+       url("https://cdn.openai.com/common/fonts/openai-sans/v4/OpenAISans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenAI Preview";
+  src: local("OpenAI Sans Medium"), local("OpenAISans-Medium"),
+       url("https://cdn.openai.com/common/fonts/openai-sans/v4/OpenAISans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
   font-family: "Inter Site";
   src: url("assets/inter/Inter-Regular.woff2") format("woff2");
   font-weight: 400;
@@ -16,7 +30,7 @@
   --ink: #18191b;
   --muted: #565959;
   --gutter: clamp(.875rem, 2.5vw, 2.75rem);
-  font-family: "Inter Site", Arial, sans-serif;
+  font-family: "OpenAI Preview", "Inter Site", Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
 }

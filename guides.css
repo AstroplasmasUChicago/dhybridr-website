@@ -19,7 +19,7 @@
 .copy-feedback {
   position: absolute; bottom: 100%; right: .35rem; z-index: 1;
   max-width: calc(100% - .7rem); white-space: normal; user-select: none;
-  color: var(--ink); background: var(--paper); font: .8rem/1.4 "Inter Site", sans-serif;
+  color: var(--ink); background: var(--paper); font: .8rem/1.4 "OpenAI Preview", "Inter Site", sans-serif;
 }
 .copy-feedback:not(:empty) { padding: .18rem .5rem; border-radius: .2rem }
 .guide :is(pre, code, samp) { font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace }
