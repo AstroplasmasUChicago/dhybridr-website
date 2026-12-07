@@ -28,7 +28,9 @@
 }
 .section-menu .toc a { font-size: .94rem }
 .breadcrumb + nav.toc { margin-top: .95rem }
-.section-menu .toc a[aria-current="location"] { --link-ink: var(--ink); font-weight: 500 }
+.section-menu .toc a[aria-current="location"] {
+  --link-ink: var(--ink); font-weight: 500; transform: translateX(.5rem);
+}
 .reader [id] { scroll-margin-top: 1.5rem }
 
 #publications { --reading-paper: #f1f6f3 }
@@ -85,6 +87,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .section-menu .toc a { transition-property: color, transform }
   @keyframes page-enter { from { opacity: .14 } to { opacity: 1 } }
   .page-enter body { animation: page-enter 400ms ease-in-out }
   @view-transition { navigation: auto }
