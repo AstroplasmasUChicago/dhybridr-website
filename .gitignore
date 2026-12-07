@@ -1,0 +1,12 @@
+# Local editor and environment files
+.DS_Store
+.vscode/
+.env
+.env.*
+__pycache__/
+
+# Simulation outputs and scheduler logs
+Output/
+*.h5
+slurm-*.out
+slurm-*.log

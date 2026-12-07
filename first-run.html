@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" class="split" data-layout="edge" data-guide-design="rail" data-machine-selection="wash">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Run your first simulation · dHybridR</title>
+  <link rel="stylesheet" href="links.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="section-shell.css">
+  <link rel="stylesheet" href="guide-rail.css">
+  <link rel="stylesheet" href="guides.css">
+  <script defer src="cluster-guides.js"></script>
+  <script defer blocking="render" src="guides.js"></script>
+  <script defer blocking="render" src="section-menu.js"></script>
+</head>
+<body class="section-page">
+  <a class="skip" href="#first-run">Skip to the first run</a>
+  <div class="hero">
+    <header class="intro">
+      <a class="wordmark" href="index.html" aria-label="dHybridR homepage">dHybridR</a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="documentation.html">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">Run your first simulation</span>
+      </nav>
+      <details class="section-menu" open>
+        <summary>Contents</summary>
+        <nav class="toc" aria-label="Page sections">
+          <a href="#prepare">Prepare the run</a>
+          <a href="#launch" data-text="launchTitle">Launch the example</a>
+          <a href="#output">Check the output</a>
+        </nav>
+      </details>
+      <fieldset class="machines" hidden><legend id="machine-label">Instructions for</legend></fieldset>
+      <fieldset class="build-target" hidden>
+        <legend>Build target</legend>
+      </fieldset>
+    </header>
+    <main class="reader" id="first-run" tabindex="0">
+      <header class="section-heading">
+        <img class="section-field" src="assets/section-field/periwinkle.webp" alt=""
+          style="--field-preview: url(data:image/webp;base64,UklGRhIDAABXRUJQVlA4IAYDAACQGwCdASrAAGwAPv1yrlErOLMqqrm7IxAfiWUG+OdZy3Fqo0MD4wgoNQYQzpAvV+gfPXEIT5rDQgVh11rcdDHhtByzzPFy3dIj6ZT+8TGIkBkl2+dUXQ/R19uhsRKv1qTrWuJHuWSlKqZpUQH/hQG14Rps2L6h9wfBANHAHA43C549WGDVSa4sK8Jy9oqcnk69pcKdbXWg0+UTueyucfqHs9gqmhVDd0EELWiKrs1aWzKufb8RP3QZE4Dhu+qd/Be0tBuDOVHTXSXnSSKN0C+pfKlT5bDbMlHD8xt6f0h6UegvfUYAAP7dD4UBO3fxP3Z7EZGvXi4TlUr2ptimBgwOR8XlZihUkAOx3XpbRLvJV5ro8ldF1Q8eamltAsKp1TgNCdWo1KTXi/jDrsaCk0Xm1TbnDw0kka2jwslOll+WP820+lyMq0/TuAhBXlvCOzrahf/10LQWPzqbTCSclfqN60x8rqCnOmwuOm4+PZ/XZwyblPlxOryo3P8/vG7CwQP0q9bKuY9c7iSL2CAWorxdcJcH/RZ7nfLoxJhqsDiFG7wrZM2M/N1wLlgK2UjClbfWhvu+f76O/Tu/1kfpLpwTRKSY9kZHTX/nJ4xC12Z8/Wc1Aclyry1I2Ps6EA7DbG8OIndUm3shYZBVS/1DMubX5hSnpvneQ+HezNJwbdWZQaTGe7931wD1FON51h0rIW9wU5WtE2umTge2GR0l4qqBJ8ciuMjNbH3aZae12BXjhcaFmKNktiI5Ec5Yvocmo05Ai2K6493sZQEE6AcRkHSe/UouTdr41kmyDLADjh0VwBRDWT1yd7FOB3U7fNVq50k7abstU4+RiiW80J9gXgP6jnQVk5hHxfTyA8opg7PVEcFTxpdRCQsQDCYTc6RdYw6uHRNsm9j31N+iaoyuZ7lby2AjLJ9HxUl7dXwXnaQDrT+VolHYp02XgKcRKgUd0/wZEmnhhrRUfrejDqnQI5bhdBrdJXB0JI29qoLwMrG5n3M59m2qhkE/Y+ZTqhobM3nqyqhwAAA=)"
+          width="1248" height="702" fetchpriority="high">
+        <h1 class="section-title">Run your first simulation</h1>
+      </header>
+      <article class="guide">
+        <noscript><p>Enable JavaScript to select a machine and view its commands.</p></noscript>
+        <h2 id="prepare">Prepare the run</h2>
+        <p>Start in the source directory with a <a href="install.html">built 2D executable</a>. The supplied <code>input/input</code> runs a 128 × 128 shock example for 128 steps on one MPI rank. Give it a fresh output directory.</p>
+        <pre><code>mkdir first-run &amp;&amp; cd first-run</code></pre>
+        <h2 id="launch" data-text="launchTitle">Launch the example</h2>
+        <p data-selection-hint hidden>Choose a machine to see its commands.</p>
+        <div data-for="midway2 midway3 aurora frontier polaris" hidden>
+          <p>Save <a id="job-download" download>the job script</a> in <code>first-run/</code> on <span data-text="name"></span>.</p>
+          <details class="job-script">
+            <summary>View job script</summary>
+            <pre><code data-text="script"></code></pre>
+          </details>
+          <p data-for="midway2 midway3-cpu" hidden>Replace <code>YOUR_ACCOUNT</code> with your Slurm account. Use a <a href="https://docs.rcc.uchicago.edu/slurm/partitions/">partition available to that account</a>.</p>
+          <p data-for="midway3-gpu" hidden>Replace <code>YOUR_ACCOUNT</code> with a Slurm account that can use the <a href="https://docs.rcc.uchicago.edu/slurm/partitions/">GPU partition</a>. This example requests one V100.</p>
+          <p data-for="aurora" hidden>Replace <code>YOUR_PROJECT</code> with your ALCF allocation. This requests one node in the <a href="https://docs.alcf.anl.gov/aurora/running-jobs-aurora/">Aurora debug queue</a>.</p>
+          <p data-for="frontier" hidden>Replace <code>YOUR_ACCOUNT</code> with your OLCF allocation. This requests one node in <a href="https://docs.olcf.ornl.gov/systems/frontier_user_guide.html#running-jobs">Frontier’s batch partition</a>.</p>
+          <p data-for="polaris" hidden>Replace <code>YOUR_PROJECT</code> with your ALCF allocation. This requests one node in the <a href="https://docs.alcf.anl.gov/polaris/running-jobs/">Polaris debug queue</a>.</p>
+        </div>
+        <pre class="machine-command" hidden><code data-text="launch"></code></pre>
+        <p data-for="midway2 midway3 aurora frontier polaris" hidden>Use <code data-text="queue"></code> to check the job’s status.</p>
+        <h2 id="output">Check the output</h2>
+        <p>Look for <samp>Run terminated successfully</samp> in <code>run.log</code>. The final ion-density file records step 128.</p>
+        <pre><code>grep 'Run terminated successfully' run.log
+ls Output/Phase/x3x2x1/Sp1/dens_sp1_00000128.h5</code></pre>
+        <figure class="figure">
+          <img src="assets/first-run-density.png" width="976" height="808" loading="lazy" decoding="async" alt="Ion density at step 128. A narrow, dense strip runs along the left edge of the simulation box.">
+          <figcaption>At step 128, the ion density near the reflecting left wall is about twice the upstream density.</figcaption>
+        </figure>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

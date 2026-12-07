@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" class="split" data-layout="edge">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcfcfa">
+  <meta name="description" content="A GPU-accelerated, performance-portable, relativistic hybrid PIC code">
+  <title>dHybridR</title>
+  <style>
+    /* Painted with the page, even before the full poster or player arrives. */
+    :root {
+      --film-poster: url("assets/home-film/periwinkle-desktop.webp");
+      --opening-frame: url("data:image/webp;base64,UklGRkACAABXRUJQVlA4IDQCAADQFQCdASoAAZAAPolEmksurqiiozN64dARCWlu4DRYVaa/fGT3wULJ+5lmBOdimeNaRCfoOHsRhaBLLBoIpbYp15oVdOn7sESM+tjAf6pj5dQIvvV0enFUOBI/vfs+sosXk4T69VmOhmCgvDEv4hlMnSrCfRfjqFEsB7zcC7wqWL2hMAPLslJcieM2fi8N+U3cDa4wc+UzLxpLOxwoc1UOsHvZJINSTwU8lCV15gCZQdTaL/BwwAAA+8cuR//wQX8QX8QVpX+He7ObeghjrgF7l+WQAcoXVAbOk78xtMwpGxsQYKs4SU7U4FAu6JScpTJLlDalzY3pICu3rzIMwc931loKdqD4qMw7D59WlSqIShrsWAgLHZ/ma+PSslgF3ovPbMtaTtvfoY+2LWbadY69mCV5LVQXENlsiX1YDfaApXhbEmwR2FG72kzxkaVL7BaCCvg1WI2lLF7AL2GcHYSZwzx44/RxZ3YpN0FWEu9RTbmz+jQ4C/AEryGYu8wjcwyRQ9rlmoI4lVv5cZaxMJd4DI2DQvox1RZvsoVN9RMYa+VrnRZZqOEpZd3lPkp3J1hbqzM0vAZMaQO+LSQBmJuaaXDCKcXyWkzROEhycp6PsYmqkUkgPupemdnTy1+nN/YpwrClthgxWvKsAM4H7MEWyeHUgIImht4SpwpmAQTUf0W6L/Laci6RtHLr4ZM8E/CPdm4oHSAcAmwF3JaRReNNrtkNKLOkLGlWu5vbGUqlj4QAAAA=");
+    }
+    [data-film-palette="sea-glass"] {
+      --opening-frame: url("data:image/webp;base64,UklGRiwCAABXRUJQVlA4ICACAABQFgCdASoAAZAAPolAmkslLaiiorFaIbARCWlu4DBoVaUpulnpq7WTO3H2T9zKur5b7AKgsVQtUtDDaWxWKEy5099iQiK43l18jv08YZS7v329HgaHe3TIygnADmfChevkAxtwz9BCTCzg56klcqWYIH+zFAiwDNQAThoGW9Hwc4v6AQVoPcHk/wLt9yHv4e5qEOO0oVykQP4wsTbgk06drG0O9vgCcnMczoJk1jGzjj/eCYPJhMasQ/FEAP5zCjn1aTaSM//gP4l/YFr8wEKejfqzjR81KmRK1V5Ksmrmhf4oaDiVqbu0K+hkOae2hfongacJDiktSKOwAOHgtBalKvku+c2dr28CSvhpfp62oOmYNvMcDMtu8Go/joEYzv/Xy5pdzYFaHjm+NPRlHVxfVHDufWd46K7hW5UsivWqA5rohnnLbeTKcnn+22CRarm+hBeaWjrfRRoHnEyUOfGzrpGekhNva8jm/ROdxNbgpY/4wArRFTYbRrfZw8KTOXXnj0d+kKS5Q2a1XrKi64vMevo5QIlMpzyW8JmoLSAGEXAMkG21b3qS9RXFRdr4KRNLCypuTr6HvBMpe53ANzqpOQzUPuVQGY72Tz0pI/mCojwWBBCSR6mB7VCSyzfejBTuAPjEMnZlS2SD701HZkYkVfSrdnatLAkEsz/cDWIMQc1EjuPBvPk5AKvjGd1QJL5vOA/N/s3MwAJpKTdwZAAA");
+    }
+    [data-film-palette="apricot"] {
+      --opening-frame: url("data:image/webp;base64,UklGRkYCAABXRUJQVlA4IDoCAAAwFgCdASoAAZAAPolCm0qqqqYiJZR6OVARCWlu4DTIYqOStlBX/TpJ/5fp3nCntpypI/vbQULKuXMr5U5YsHbasjy6LtmEhYjdkZ4q9qI3tjqYYQZP1zdLzfrfflVm3UjGXlsyDfxXZIsXeTQJdMCrJCgOEqNO3/G+zhbAZf27l2pCOvgwqLZ5cnOtkzTfYDki1SdfSDZ2e3gdZ5MXoGIyTJRFxbOiwLkl2YfyT5ysnU2gblBOwia5FgAA3Bk3dQu9+F5Kbk2VEitFyKsWHD3G1GGZbSSJeSmktmPQfiwFwHipF0yHnUvGlJ5AEbushSjkxN0bMMrcowMdpBgJA2ZnEzhiFXRt/TTFHMJc2PHBky3BN1dkxGaZ6qH4lnq+Gv/robEVsvlgwJZpfzMjtJxVpvMSpcY2JNxLnXqjEUYyHE/fFqyxdC33rbYodrZxpnM7i//ttlXSLfYLWDq1b0CXHXkx6MTeIc90pcu6f0uFet0TvkDdAMkx/Fu9JKXIFzOAbIKui88+xR9H9sQDZESirId3GA7H9Zks8xPOByQJlvtTL81BkbNfoOLghw3HCxVzXCvGunLARoM7aNz82pHCZeS9aEb7JcdM7aGxDPE2iLwDDZArAdun0LnFk/0htwYGYAomUZVduJVzTkNH23kBDgxIsBjYlax3g1cgF30fu84VmQbRkIQvi9weiq2sHcWCtQph5rWX4G6P5OOn718fW6ulHpAq0MrZz66clpuWeGnlBrw58i0AAAA=");
+    }
+    @media (max-width: 720px) {
+      :root { --film-poster: url("assets/home-film/periwinkle-compact.webp") }
+    }
+  </style>
+  <script>
+    if (['#model', '#model-title', '#density'].includes(location.hash)) {
+      location.replace('model.html' + location.hash);
+    }
+    const palettes = ['periwinkle', 'sea-glass', 'apricot'];
+    const filmPalette = palettes[Math.floor(Math.random() * palettes.length)];
+    const network = navigator.connection;
+    const compactFilm = matchMedia('(max-width: 720px)').matches || network?.saveData ||
+      ['slow-2g', '2g', '3g'].includes(network?.effectiveType) || (network?.downlink > 0 && network.downlink < 3);
+    const filmBase = 'assets/home-film/' + filmPalette;
+    const filmStem = filmBase + (compactFilm ? '-compact' : '-desktop');
+    const posterPreload = document.createElement('link');
+    posterPreload.rel = 'preload';
+    posterPreload.as = 'image';
+    posterPreload.href = filmStem + '.webp';
+    posterPreload.fetchPriority = 'high';
+    document.documentElement.dataset.filmPalette = filmPalette;
+    document.documentElement.style.setProperty('--film-poster', 'url("' + filmStem + '.webp")');
+    document.head.append(posterPreload);
+  </script>
+  <link rel="stylesheet" href="links.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="film-loop.js"></script>
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="section-shell.css">
+</head>
+<body class="viewer">
+  <a class="skip" href="#film-caption">Skip to film controls</a>
+  <main class="hero" id="top">
+    <header class="intro">
+      <h1>dHybridR</h1>
+      <p>A GPU-accelerated, <span>performance-portable,</span> <span>relativistic hybrid PIC code</span></p>
+      <nav class="home-links" aria-label="Explore dHybridR">
+        <a href="documentation.html" data-prefetch="assets/section-field/periwinkle.webp">Documentation</a>
+        <a href="publications.html" data-prefetch="assets/section-field/sea-glass.webp">Publications</a>
+        <a href="developers.html" data-prefetch="assets/section-field/apricot.webp">Developers</a>
+        <h2>Tools</h2>
+        <a href="https://astroplasmasuchicago.github.io/dhybridr-input-generator/">Input generator</a>
+        <a href="https://dhybridrpy.readthedocs.io/en/latest/">dhybridrpy</a>
+      </nav>
+    </header>
+    <figure class="film-view">
+      <div class="plate" aria-hidden="true">
+        <video id="film" muted playsinline preload="none"></video>
+      </div>
+      <figcaption class="foot" id="film-caption" tabindex="-1">
+        <em class="film-description">Ion density in a supersonic shear flow</em>
+        <button class="motion" id="playback" type="button" aria-controls="film" aria-label="Play animation" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path class="pause-icon" d="M5.5 3.5v9m5-9v9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path class="play-icon" d="M4.5 3.5 11.5 8l-7 4.5z" fill="currentColor"/>
+          </svg>
+        </button>
+      </figcaption>
+    </figure>
+  </main>
+  <script async src="navigation.js" fetchpriority="low"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+/* The guides share the section shell, wordmark and breadcrumb with Publications. */
+[data-guide-design="rail"] :is(.machines, .build-target) {
+  display: grid;
+  width: min(100%, 10.25rem);
+  gap: .25rem 0;
+  margin: clamp(1.5rem, 4vh, 2.5rem) 0 0;
+}
+[data-guide-design="rail"] :is(.machines, .build-target) legend {
+  margin: 0 0 .4rem;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+[data-guide-design="rail"] .build-target { margin-top: 1rem }
+[data-guide-design="rail"] .machines select { display: none }
+[data-guide-design="rail"] :is(.machines, .build-target) label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+[data-guide-design="rail"] :is(.machines, .build-target) input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+[data-guide-design="rail"] :is(.machines, .build-target) span {
+  display: flex;
+  align-items: center;
+  min-height: clamp(2rem, 6vh, 2.375rem);
+  padding: .25rem .75rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+[data-guide-design="rail"] :is(.machines, .build-target) label:hover span,
+[data-guide-design="rail"] :is(.machines, .build-target) input:checked + span { color: var(--ink) }
+[data-guide-design="rail"] :is(.machines, .build-target) input:checked + span { background: #e3e6e0; font-weight: 500 }
+[data-guide-design="rail"] :is(.machines, .build-target) input:focus-visible + span {
+  outline: 2px solid var(--link-focus, #4055a5);
+  outline-offset: 2px;
+}
+[data-guide-design="rail"] .guide-list {
+  margin-top: clamp(1.4rem, 3.5vh, 2.3rem);
+  border: 0;
+}
+[data-guide-design="rail"] .guide-list a {
+  gap: .3rem;
+  padding-block: 1.15rem;
+  border: 0;
+}
+[data-guide-design="rail"] .guide-list a + a { border-top: 1px solid #d9dcd6 }
+[data-guide-design="rail"] .guide-list strong {
+  font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+  line-height: 1.2;
+}
+[data-guide-design="rail"] .guide pre { border: 0; background: #eaede7 }
+[data-guide-design="rail"] .guide :is(p, footer) a { color: var(--ink); text-decoration-color: #a9ada6 }
+
+@media (min-width: 721px), (min-width: 600px) and (max-height: 480px) {
+  [data-guide-design="rail"] .section-menu .toc { margin-top: .375rem }
+  [data-guide-design="rail"] .hero .intro {
+    max-height: calc(100dvh - 3rem);
+    overflow-y: auto;
+    /* Leave room for keyboard focus rings at the edge of this scroll area. */
+    margin-inline-start: -.8rem;
+    padding-inline-start: .8rem;
+  }
+}
+@media (max-width: 720px) and (min-height: 481px), (max-width: 599px) {
+  [data-guide-design="rail"] .section-page .hero {
+    display: flex; flex-direction: column;
+  }
+  [data-guide-design="rail"] .section-page .hero .intro {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: end;
+    gap: .5rem .85rem;
+    padding-bottom: .75rem;
+    max-height: 85dvh;
+    overflow-y: auto;
+  }
+  [data-guide-design="rail"] .wordmark { grid-column: 1 / -1; justify-self: start }
+  [data-guide-design="rail"] .intro nav.breadcrumb { grid-area: 2 / 1 / 3 / -1; margin: 0 }
+  [data-guide-design="rail"] .machines { grid-area: 3 / 1; display: block; width: auto; margin: 0 }
+  [data-guide-design="rail"] .build-target {
+    grid-area: 3 / 2; justify-self: start; align-self: start;
+    display: flex; width: auto; gap: .2rem; margin: 0;
+  }
+  [data-guide-design="rail"] .build-target legend { margin: 0; font-size: .8rem }
+  [data-guide-design="rail"] .intro .build-target span {
+    min-height: 2rem; min-width: 2.55rem; margin: 0; padding: .2rem .35rem;
+    justify-content: center; font-size: .94rem;
+  }
+  [data-guide-design="rail"] .machines label { display: none }
+  [data-guide-design="rail"] .machines legend { margin: 0; font-size: .8rem }
+  [data-guide-design="rail"] .machines select {
+    display: block;
+    min-height: 2rem; max-width: 100%;
+    margin: 0; padding: .12rem .3rem;
+    border: 1px solid #a9afa9; border-radius: .25rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: .94rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  [data-guide-design="rail"] .section-menu { grid-area: 4 / 1 / 5 / -1 }
+  [data-guide-design="rail"] .section-menu[open] { grid-row: 3 }
+  [data-guide-design="rail"] .section-menu[open] ~ :is(.machines, .build-target) { grid-row: 4 }
+  [data-guide-design="rail"] .section-menu:not([open]) { height: 0; margin-top: -.5rem }
+  [data-guide-design="rail"] .section-menu .toc { margin-top: .25rem }
+  [data-guide-design="rail"] .section-page .reader { flex: 1; min-height: 0 }
+  [data-guide-design="rail"] .reader [id] { scroll-margin-top: calc(var(--guide-header-height, 10rem) + .5rem) }
+}

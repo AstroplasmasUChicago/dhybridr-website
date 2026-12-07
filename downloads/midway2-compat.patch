@@ -1,0 +1,40 @@
+--- a/src/fparser.f90
++++ b/src/fparser.f90
+@@ -1243,7 +1243,7 @@ function remove_spaces(in_str)
+ !---------------------------------------------------
+ 
+     character(len=*), intent(in) :: in_str
+-    character(len=len_trim(in_str))     :: remove_spaces
++    character(len=MAX_EXPR_LEN) :: remove_spaces
+ 
+     integer :: i, j
+ 
+--- a/src/restart_io.f90
++++ b/src/restart_io.f90
+@@ -178,7 +178,7 @@ subroutine ReadGridDataset(file_id, name, type_id, ncomp, values, ierr, failed_call)
+     integer(HID_T), intent(in) :: file_id, type_id
+     character(len=*), intent(in) :: name
+     integer, intent(in) :: ncomp      ! as in WriteGridDataset
+-    type(c_ptr), intent(in) :: values
++    type(c_ptr), value :: values
+     integer, intent(out) :: ierr
+     character(len=*), intent(out) :: failed_call
+ 
+@@ -268,7 +268,7 @@ subroutine TransferColumn(dset_id, type_id, column, first, n, buffer, writing, ierr, failed_call)
+     integer(HID_T), intent(in) :: dset_id, type_id
+     integer, intent(in) :: column, n
+     integer(int64), intent(in) :: first
+-    type(c_ptr), intent(in) :: buffer
++    type(c_ptr), value :: buffer
+     logical, intent(in) :: writing
+     integer, intent(out) :: ierr
+     character(len=*), intent(out) :: failed_call
+@@ -437,7 +437,7 @@ subroutine ReadWholeDataset(file_id, name, type_id, values, ierr, failed_call)
+ 
+     integer(HID_T), intent(in) :: file_id, type_id
+     character(len=*), intent(in) :: name
+-    type(c_ptr), intent(in) :: values
++    type(c_ptr), value :: values
+     integer, intent(out) :: ierr
+     character(len=*), intent(out) :: failed_call
+ 

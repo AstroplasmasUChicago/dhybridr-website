@@ -1,0 +1,29 @@
+.machines, .build-target { min-width: 0; margin: 0; padding: 0; border: 0 }
+.machines legend, .build-target legend { padding: 0 }
+.guide-list a { display: grid }
+.guide-list strong { font-weight: 500; letter-spacing: -.035em }
+.guide :is(p, footer) a { text-decoration: underline; text-underline-offset: .16em }
+.guide h2 { font-size: clamp(1.45rem, 2.2vw, 1.7rem); margin-top: 2.1rem }
+.guide p { margin-top: .6rem }
+.guide pre {
+  margin: .75rem 0; padding: .85rem 1.05rem;
+  font-size: .91rem; line-height: 1.6; tab-size: 2;
+}
+.guide pre.copyable { position: relative; padding-inline-end: 3.25rem }
+.copy-code {
+  position: absolute; inset: .15rem .15rem auto auto; display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: .25rem;
+  color: var(--muted); background: transparent; cursor: pointer;
+}
+.copy-code:is(:hover, :focus-visible) { color: var(--ink); background: rgb(40 48 42 / 6%) }
+.copy-feedback {
+  position: absolute; bottom: 100%; right: .35rem; z-index: 1;
+  max-width: calc(100% - .7rem); white-space: normal; user-select: none;
+  color: var(--ink); background: var(--paper); font: .8rem/1.4 "Inter Site", sans-serif;
+}
+.copy-feedback:not(:empty) { padding: .18rem .5rem; border-radius: .2rem }
+.guide :is(pre, code, samp) { font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace }
+.guide p code, .guide p samp { font-size: .9rem; overflow-wrap: anywhere }
+.job-script { margin: .55rem 0 1rem }
+.job-script summary { width: fit-content; padding: .3rem 0; color: #405044; cursor: pointer }
+.guide-next { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #cbd0c9 }

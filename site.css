@@ -1,0 +1,109 @@
+@font-face {
+  font-family: "Inter Site";
+  src: url("assets/inter/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Site";
+  src: url("assets/inter/Inter-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --paper: #fcfcfa;
+  --ink: #18191b;
+  --muted: #565959;
+  --gutter: clamp(.875rem, 2.5vw, 2.75rem);
+  font-family: "Inter Site", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, figure { margin: 0 }
+body { line-height: 1.45; -webkit-font-smoothing: antialiased }
+button, select { color: inherit; font: inherit }
+button:focus-visible, select:focus-visible {
+  outline: 2px solid #4055a5; outline-offset: 4px;
+}
+.skip { position: fixed; left: var(--gutter); top: -5rem; z-index: 3; padding: .4rem .7rem; background: var(--paper) }
+.skip:focus { top: .35rem }
+.bar {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: .35rem clamp(.8rem, 1.6vw, 1.5rem);
+  padding: clamp(.9rem, 2.4vh, 1.65rem) var(--gutter);
+}
+.brand, .bar h1 {
+  font-size: clamp(1.4rem, 1.6vw, 1.75rem); line-height: 1;
+  font-weight: 500; letter-spacing: -.045em;
+}
+.dek { color: var(--muted); font-size: .92rem; letter-spacing: -.012em }
+.hero {
+  position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh;
+  display: grid; grid-template-rows: 1fr auto;
+  color: #fff; text-shadow: 0 1px 2px #151b3aac, 0 1px 5px #151b3a66;
+  --inset: clamp(1.5rem, 6vw, 6rem);
+}
+.intro { align-self: center; justify-self: start; margin-inline: var(--inset); padding-block: 2rem }
+.intro :is(h1, .wordmark) { font-size: clamp(1.8rem, 2.25vw, 2.25rem); line-height: 1.12; font-weight: 500; letter-spacing: -.045em }
+.intro p { max-width: 24rem; margin-top: .65rem; font-size: 1.08rem; line-height: 1.5 }
+.intro p span { display: inline-block; max-width: 100% }
+.intro nav { display: grid; justify-items: start; margin-top: 1.55rem }
+.intro nav a { padding-block: .36rem }
+.hero :focus-visible { outline-color: white; box-shadow: 0 0 0 5px #273459 }
+.plate { position: absolute; z-index: -1; inset: 0; overflow: hidden }
+.plate video, .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.viewer .plate::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--film-poster), var(--opening-frame);
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.viewer .plate.has-frame::after { content: none }
+.foot {
+  display: flex; align-items: center;
+  justify-content: space-between; gap: .2rem 1rem; flex-wrap: wrap;
+  padding: .4rem var(--gutter) max(.65rem, env(safe-area-inset-bottom)); font-size: .875rem;
+}
+.motion {
+  display: grid; place-items: center; position: relative; width: 2.75rem; height: 2.75rem;
+  border: 0; border-radius: 50%; padding: 0; background: transparent; cursor: pointer;
+}
+.motion .play-icon, .motion[data-state=paused] .pause-icon { display: none }
+.motion[data-state=paused] .play-icon { display: inline }
+.reader {
+  max-width: 75rem; margin: auto; display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+  gap: clamp(2rem, 6vw, 6rem); padding: clamp(2.2rem, 7vw, 6rem) var(--gutter);
+}
+.toc { position: sticky; top: 2rem; align-self: start; line-height: 1.8 }
+.toc h2 { font-size: .93rem; font-weight: 500 }
+.toc a { display: block; font-size: .9rem }
+article { min-width: 0; max-width: 44rem }
+article h1, article h2 { font-weight: 500; letter-spacing: -.04em; line-height: 1.12 }
+article h1 { font-size: clamp(1.9rem, 4vw, 3rem) }
+article h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); margin-top: 2rem }
+article p { margin-top: 1em; line-height: 1.65 }
+article :is(p, figcaption) a { font-weight: 500 }
+article pre { padding: 1rem; background: #f1f2f0; white-space: pre-wrap; overflow-wrap: anywhere }
+.lead { font-size: 1.13rem }
+.model-equation { margin: 1.45rem 0; text-align: center; padding: 1rem 0; font-size: clamp(1.1rem, 3vw, 1.3rem) }
+.figure { margin-top: 1.4rem }
+.figure img { display: block; width: auto; max-width: 100%; height: auto }
+.figure figcaption, .references { margin-top: .8rem; font-size: .92rem; color: var(--muted) }
+.references { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-top: 2rem }
+@media (max-width: 760px) {
+  .reader { grid-template-columns: minmax(0, 1fr); gap: 1.5rem }
+  .toc { position: static; display: flex; align-items: baseline; gap: .7rem 1rem; flex-wrap: wrap }
+}
+@media (max-width: 520px) {
+  .plate video, .plate img { object-position: 5% center }
+  .viewer .plate::after { background-position: 5% center }
+  .intro p { max-width: 18rem }
+  .foot { align-items: start; flex-direction: column; padding-inline: var(--inset) }
+}
+@media (max-height: 450px) {
+  .bar { padding-block: .55rem }
+  .intro { padding-block: .75rem }
+  .intro nav { margin-top: .6rem }
+}

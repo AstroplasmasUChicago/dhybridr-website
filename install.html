@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" class="split" data-layout="edge" data-guide-design="rail" data-machine-selection="wash">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build dHybridR · Documentation</title>
+  <link rel="stylesheet" href="links.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="section-shell.css">
+  <link rel="stylesheet" href="guide-rail.css">
+  <link rel="stylesheet" href="guides.css">
+  <script>
+    if (location.hash === '#first-run') location.replace('first-run.html' + location.search);
+  </script>
+  <script defer src="cluster-guides.js"></script>
+  <script defer blocking="render" src="guides.js"></script>
+  <script defer blocking="render" src="section-menu.js"></script>
+</head>
+<body class="section-page">
+  <a class="skip" href="#install">Skip to build instructions</a>
+  <div class="hero">
+    <header class="intro">
+      <a class="wordmark" href="index.html" aria-label="dHybridR homepage">dHybridR</a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="documentation.html">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">Build dHybridR</span>
+      </nav>
+      <details class="section-menu" open>
+        <summary>Contents</summary>
+        <nav class="toc" aria-label="Page sections">
+          <a href="#source">Get the source</a>
+          <a href="#build">Build the executable</a>
+          <a href="#check">Check the build</a>
+        </nav>
+      </details>
+      <fieldset class="machines" hidden><legend id="machine-label">Instructions for</legend></fieldset>
+      <fieldset class="build-target" hidden>
+        <legend>Build target</legend>
+      </fieldset>
+    </header>
+    <main class="reader" id="install" tabindex="0">
+      <header class="section-heading">
+        <img class="section-field" src="assets/section-field/periwinkle.webp" alt=""
+          style="--field-preview: url(data:image/webp;base64,UklGRhIDAABXRUJQVlA4IAYDAACQGwCdASrAAGwAPv1yrlErOLMqqrm7IxAfiWUG+OdZy3Fqo0MD4wgoNQYQzpAvV+gfPXEIT5rDQgVh11rcdDHhtByzzPFy3dIj6ZT+8TGIkBkl2+dUXQ/R19uhsRKv1qTrWuJHuWSlKqZpUQH/hQG14Rps2L6h9wfBANHAHA43C549WGDVSa4sK8Jy9oqcnk69pcKdbXWg0+UTueyucfqHs9gqmhVDd0EELWiKrs1aWzKufb8RP3QZE4Dhu+qd/Be0tBuDOVHTXSXnSSKN0C+pfKlT5bDbMlHD8xt6f0h6UegvfUYAAP7dD4UBO3fxP3Z7EZGvXi4TlUr2ptimBgwOR8XlZihUkAOx3XpbRLvJV5ro8ldF1Q8eamltAsKp1TgNCdWo1KTXi/jDrsaCk0Xm1TbnDw0kka2jwslOll+WP820+lyMq0/TuAhBXlvCOzrahf/10LQWPzqbTCSclfqN60x8rqCnOmwuOm4+PZ/XZwyblPlxOryo3P8/vG7CwQP0q9bKuY9c7iSL2CAWorxdcJcH/RZ7nfLoxJhqsDiFG7wrZM2M/N1wLlgK2UjClbfWhvu+f76O/Tu/1kfpLpwTRKSY9kZHTX/nJ4xC12Z8/Wc1Aclyry1I2Ps6EA7DbG8OIndUm3shYZBVS/1DMubX5hSnpvneQ+HezNJwbdWZQaTGe7931wD1FON51h0rIW9wU5WtE2umTge2GR0l4qqBJ8ciuMjNbH3aZae12BXjhcaFmKNktiI5Ec5Yvocmo05Ai2K6493sZQEE6AcRkHSe/UouTdr41kmyDLADjh0VwBRDWT1yd7FOB3U7fNVq50k7abstU4+RiiW80J9gXgP6jnQVk5hHxfTyA8opg7PVEcFTxpdRCQsQDCYTc6RdYw6uHRNsm9j31N+iaoyuZ7lby2AjLJ9HxUl7dXwXnaQDrT+VolHYp02XgKcRKgUd0/wZEmnhhrRUfrejDqnQI5bhdBrdJXB0JI29qoLwMrG5n3M59m2qhkE/Y+ZTqhobM3nqyqhwAAA=)"
+          width="1248" height="702" fetchpriority="high">
+        <h1 class="section-title">Build dHybridR</h1>
+      </header>
+      <article class="guide">
+        <noscript><p>Enable JavaScript to select a machine and view its commands.</p></noscript>
+        <h2 id="source">Get the source</h2>
+        <p>From a directory where you can build and run the code, clone the <a href="https://github.com/AstroplasmasUChicago/dHybridR">dHybridR repository</a>.<span data-for="frontier" hidden> On Frontier, use your project’s Orion scratch directory.</span></p>
+        <pre><code>git clone https://github.com/AstroplasmasUChicago/dHybridR.git
+cd dHybridR</code></pre>
+        <h2 id="build">Build the executable</h2>
+        <p data-selection-hint hidden>Choose a machine to see its commands.</p>
+        <p data-for="frontier-gpu" hidden>On a Frontier login node, install the pinned AdaptiveCpp compiler once, or set <code>ACPP_ROOT</code> to an existing matching installation.</p>
+        <pre data-for="frontier-gpu" hidden><code>./machines/frontier/install-adaptivecpp-frontier.sh</code></pre>
+        <p data-for="midway3 aurora frontier polaris" hidden>Use <a href="https://just.systems/man/en/">just</a> from the source directory. The recipe loads the compiler, MPI, and HDF5 environment for the 2D <span data-text="target"></span> build.</p>
+        <p data-for="local" hidden>Install <a href="https://just.systems/man/en/">just</a>, CMake, GCC with C++ and Fortran, MPI, and parallel HDF5 with Fortran support. Then build the 2D CPU executable.</p>
+        <p data-for="midway2" hidden>For Midway2’s Intel 18 compiler and HDF5 1.10, save the <a href="downloads/midway2-compat.patch" download>compatibility patch</a> in your fresh checkout. Apply it to the matching revision before building.</p>
+        <pre data-for="midway2" hidden><code>git checkout --detach 54f78ae7
+git apply midway2-compat.patch</code></pre>
+        <p data-for="midway2" hidden>Build the 2D CPU executable with <a href="https://just.systems/man/en/">just</a> and C++11.</p>
+        <pre class="machine-command" hidden><code data-text="build"></code></pre>
+        <h2 id="check">Check the build</h2>
+        <pre class="machine-command" hidden><code data-text="check"></code></pre>
+        <p data-text="checkResult"></p>
+        <footer class="guide-next"><a href="first-run.html">Run your first simulation</a></footer>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
