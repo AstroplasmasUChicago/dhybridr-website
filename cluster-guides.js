@@ -17,7 +17,6 @@ function clusterJob(machine, target, run) {
     }
     if (!polaris) environment.unshift('module restore');
     return {
-      runSummary: 'Submit the ' + target.toUpperCase() + ' example with PBS and inspect the ion density.',
       filename, launch: 'qsub -A YOUR_PROJECT ' + filename, queue: 'qstat -u "$USER"',
       script: [
         '#!/bin/bash -l',
@@ -54,7 +53,6 @@ function clusterJob(machine, target, run) {
     environment.push('export PATH="${DH_MPI_FC%/*}:$PATH"', 'export LD_LIBRARY_PATH="$HDF5_ROOT/lib:${LD_LIBRARY_PATH:-}"');
   }
   return {
-    runSummary: 'Submit the ' + target.toUpperCase() + ' example with Slurm and inspect the ion density.',
     filename, launch: 'sbatch --account=YOUR_ACCOUNT --partition=' + partition + ' ' + filename,
     queue: machine === 'midway3' ? 'squeue --me' : 'squeue -u "$USER"',
     script: [

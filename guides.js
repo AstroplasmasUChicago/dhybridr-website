@@ -28,13 +28,11 @@
 
     const values = {
       name, target, build,
-      buildSummary: local ? 'Compile and verify the 2D CPU executable with GCC.' : 'Compile and verify the 2D ' + target + ' executable on ' + name + '.',
       check: 'test -x ' + executable + ' && echo "Executable ready"',
       checkResult: '“Executable ready” means the compiled file exists and is marked as runnable.',
       launchTitle: local ? 'Run the example' : 'Submit the job'
     };
     if (local) {
-      values.runSummary = 'Launch the example locally and inspect the ion density.';
       values.launch = 'mpiexec -n 1 ' + run;
       return values;
     }
@@ -44,11 +42,7 @@
   function choose(key, requestedTarget) {
     const targets = machines[key]?.targets || [];
     const target = targets.includes(requestedTarget) ? requestedTarget : targets[0];
-    const values = target ? content(key, target) : {
-      buildSummary: 'Compile and check the 2D executable.',
-      runSummary: 'Run the example and check the ion density.',
-      launchTitle: 'Launch the example'
-    };
+    const values = target ? content(key, target) : { launchTitle: 'Launch the example' };
     select.value = key;
     for (const input of picker.querySelectorAll('input')) input.checked = input.value === key;
     targetPicker.hidden = !key;
