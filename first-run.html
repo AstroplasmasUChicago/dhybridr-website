@@ -56,10 +56,10 @@
             <summary>View job script</summary>
             <pre><code data-text="script"></code></pre>
           </details>
-          <p data-for="midway2 midway3-cpu" hidden>Replace <code>YOUR_ACCOUNT</code> with your Slurm account. Use a <a href="https://docs.rcc.uchicago.edu/slurm/partitions/">partition available to that account</a>.</p>
-          <p data-for="midway3-gpu" hidden>Replace <code>YOUR_ACCOUNT</code> with a Slurm account that can use the <a href="https://docs.rcc.uchicago.edu/slurm/partitions/">GPU partition</a>. This example requests one V100.</p>
+          <p data-for="midway2 midway3-cpu" hidden>In the script, replace <code>YOUR_ACCOUNT</code> with your Slurm account and set <code>--partition</code> to a <a href="https://docs.rcc.uchicago.edu/slurm/partitions/#what-partitions-can-i-use">partition your account can use</a>.</p>
+          <p data-for="midway3-gpu" hidden>In the script, replace <code>YOUR_ACCOUNT</code> with your Slurm account. Check that your account can use the <a href="https://docs.rcc.uchicago.edu/slurm/partitions/#what-partitions-can-i-use">GPU partition</a> listed under <code>--partition</code>. This example requests one V100.</p>
           <p data-for="aurora" hidden>Replace <code>YOUR_PROJECT</code> with your ALCF allocation. This requests one node in the <a href="https://docs.alcf.anl.gov/aurora/running-jobs-aurora/">Aurora debug queue</a>.</p>
-          <p data-for="frontier" hidden>Replace <code>YOUR_ACCOUNT</code> with your OLCF allocation. This requests one node in <a href="https://docs.olcf.ornl.gov/systems/frontier_user_guide.html#running-jobs">Frontier’s batch partition</a>.</p>
+          <p data-for="frontier" hidden>In the script, replace <code>YOUR_ACCOUNT</code> with your OLCF allocation. The <code>--partition</code> line selects <a href="https://docs.olcf.ornl.gov/systems/frontier_user_guide.html#running-jobs">Frontier’s batch partition</a>.</p>
           <p data-for="polaris" hidden>Replace <code>YOUR_PROJECT</code> with your ALCF allocation. This requests one node in the <a href="https://docs.alcf.anl.gov/polaris/running-jobs/">Polaris debug queue</a>.</p>
         </div>
         <pre class="machine-command" hidden><code data-text="launch"></code></pre>
