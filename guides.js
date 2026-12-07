@@ -30,13 +30,13 @@
       name, target, build,
       buildSummary: local ? 'Compile and verify the 2D CPU executable with GCC.' : 'Compile and verify the 2D ' + target + ' executable on ' + name + '.',
       check: 'test -x ' + executable + ' && echo "Executable ready"',
-      checkResult: '“Executable ready” confirms the binary is present. The first run launches it on a compute node.',
+      checkResult: '“Executable ready” means the compiled program exists and has permission to run. In the first-run guide, you’ll submit a job to run it on a compute node.',
       launchTitle: local ? 'Run the example' : 'Submit the job'
     };
     if (local || ((key === 'midway2' || key === 'midway3') && mode === 'cpu')) {
       const environment = local ? '' : 'export DH_MODE=cpu\nsource machines/' + key + '/' + key + '.sh\n';
       values.check = environment + './' + executable + ' --help';
-      values.checkResult = 'The executable prints its usage and command-line options.';
+      values.checkResult = 'If the build succeeded, dHybridR prints a help message listing its command-line options.';
     }
     if (local) {
       values.runSummary = 'Launch the example locally and inspect the ion density.';
