@@ -3,6 +3,8 @@ function clusterJob(machine, target, run) {
   let environment;
   if (machine === 'midway2') {
     environment = ['module load hdf5/1.10.7+intelmpi-2018.2.199+intel-18.0'];
+  } else if (machine === 'midway3' && !gpu) {
+    environment = ['source ../machines/midway3/midway3.sh'];
   } else if (machine === 'aurora') {
     environment = ['module restore', 'module load hdf5'];
   } else {
@@ -41,10 +43,9 @@ function clusterJob(machine, target, run) {
   const filename = machine + '-' + target + '-first-run.sbatch';
   let partition = machine === 'midway2' ? 'broadwl' : 'caslake';
   let launcher = 'mpirun -np 1';
-  let resources = ['#SBATCH --mem=4G'];
+  let resources = [];
   if (machine === 'frontier') {
     partition = 'batch';
-    resources = [];
     launcher = gpu ? 'srun -n 1 --gpus-per-task=1 --gpu-bind=closest' : 'srun -n 1';
     environment.push('export HDF5_USE_FILE_LOCKING=FALSE');
   } else if (gpu) {
