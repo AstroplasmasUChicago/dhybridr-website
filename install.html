@@ -52,10 +52,20 @@
         <pre><code>git clone https://github.com/AstroplasmasUChicago/dHybridR.git
 cd dHybridR</code></pre>
         <h2 id="build">Build the executable</h2>
+        <details id="install-just">
+          <summary>Install <code>just</code> (one-time setup)</summary>
+          <p>Check with <code>just --version</code>. If the command is missing, use the <a href="https://just.systems/man/en/pre-built-binaries.html">official installer</a> to install it in your home directory. On a cluster, run these commands on a login node.</p>
+          <pre><code>mkdir -p "$HOME/.local/bin"
+curl --proto '=https' --tlsv1.2 -fsSL https://just.systems/install.sh \
+  | bash -s -- --to "$HOME/.local/bin"
+export PATH="$HOME/.local/bin:$PATH"
+just --version</code></pre>
+          <p>For future logins, add the <code>export PATH</code> line to your shell’s startup file, such as <code>~/.bashrc</code> for Bash.</p>
+        </details>
         <p data-for="frontier-gpu" hidden>On a Frontier login node, install the pinned AdaptiveCpp compiler once, or set <code>ACPP_ROOT</code> to an existing matching installation.</p>
         <pre data-for="frontier-gpu" hidden><code>./machines/frontier/install-adaptivecpp-frontier.sh</code></pre>
-        <p data-for="midway3 aurora frontier polaris" hidden>Use <a href="https://just.systems/man/en/">just</a> from the source directory. The recipe loads the compiler, MPI, and HDF5 environment for the 2D <span data-text="target"></span> build.</p>
-        <p data-for="local" hidden>Install <a href="https://just.systems/man/en/">just</a>, CMake, GCC with C++ and Fortran, MPI, and parallel HDF5 with Fortran support. Then build the 2D CPU executable.</p>
+        <p data-for="midway3 aurora frontier polaris" hidden>Run the following command from the source directory. It loads the compiler, MPI, and HDF5 environment and builds the 2D <span data-text="target"></span> executable.</p>
+        <p data-for="local" hidden>Install CMake, GCC with C++ and Fortran, MPI, and parallel HDF5 with Fortran support. Then build the 2D CPU executable.</p>
         <p data-for="midway2" hidden>For Midway2’s Intel 18 compiler and HDF5 1.10, save the <a href="downloads/midway2-compat.patch" download>compatibility patch</a> in your fresh checkout. Apply it to the matching revision before building.</p>
         <pre data-for="midway2" hidden><code>git checkout --detach 54f78ae7
 git apply midway2-compat.patch</code></pre>
