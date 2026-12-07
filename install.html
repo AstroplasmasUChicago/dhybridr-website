@@ -53,7 +53,7 @@
         <pre><code>git clone https://github.com/AstroplasmasUChicago/dHybridR.git
 cd dHybridR</code></pre>
         <h2 id="build">Build the executable</h2>
-        <p><code>just</code> runs dHybridR’s build instructions.<span data-for="midway3 aurora frontier polaris" hidden> Choose CPU or GPU to match your simulation hardware.</span></p>
+        <p>We use <code>just</code> to run dHybridR’s build instructions.<span data-for="midway3 aurora frontier polaris" hidden> Choose CPU or GPU to match your simulation hardware.</span></p>
         <details id="install-just">
           <summary>Install <code>just</code> (one-time setup)</summary>
           <p>Try <code>just --version</code>. If the command is missing, run the <a href="https://just.systems/man/en/pre-built-binaries.html">official installer</a> below. These commands also update <code>~/.bashrc</code> so Bash can find <code>just</code> next time.</p>
@@ -68,12 +68,12 @@ just --version</code></pre>
         </details>
         <p data-for="frontier-gpu" hidden>On a Frontier login node, install the required AdaptiveCpp compiler once. If you already have that version, set <code>ACPP_ROOT</code> to its directory.</p>
         <pre data-for="frontier-gpu" hidden><code>./machines/frontier/install-adaptivecpp-frontier.sh</code></pre>
-        <p data-for="midway3 aurora frontier polaris" hidden>Build the 2D <span data-text="target"></span> executable. The command loads the compiler, MPI for communication between processes, and HDF5 for simulation output.</p>
+        <p data-for="midway3 aurora frontier polaris" hidden>Now, build the 2D <span data-text="target"></span> executable. The command loads the compiler, MPI for communication between processes, and HDF5 for simulation output.</p>
         <p data-for="local" hidden>Install CMake and the GCC C++ and Fortran compilers. You’ll need MPI for communication between processes and parallel HDF5 with Fortran support for output.</p>
         <p data-for="midway2" hidden>Save the <a href="downloads/midway2-compat.patch" download>compatibility patch</a> in the <code>dHybridR</code> directory on Midway2. Switch to the matching code version, then apply the patch for Intel 18 and HDF5 1.10.</p>
         <pre data-for="midway2" hidden><code>git checkout --detach 54f78ae7
 git apply midway2-compat.patch</code></pre>
-        <p data-for="midway2" hidden>Build the 2D CPU executable with <a href="https://just.systems/man/en/">just</a> and C++11.</p>
+        <p data-for="midway2" hidden>Now, build the 2D CPU executable with <a href="https://just.systems/man/en/">just</a> and C++11.</p>
         <pre class="machine-command" hidden><code data-text="build"></code></pre>
         <h2 id="check">Check the build</h2>
         <pre class="machine-command" hidden><code data-text="check"></code></pre>

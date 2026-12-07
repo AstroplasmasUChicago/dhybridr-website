@@ -33,11 +33,6 @@
       checkResult: '“Executable ready” means the compiled file exists and is marked as runnable.',
       launchTitle: local ? 'Run the example' : 'Submit the job'
     };
-    if (local || ((key === 'midway2' || key === 'midway3') && mode === 'cpu')) {
-      const environment = local ? '' : 'export DH_MODE=cpu\nsource machines/' + key + '/' + key + '.sh\n';
-      values.check = environment + './' + executable + ' --help';
-      values.checkResult = 'You should see dHybridR’s command-line options.';
-    }
     if (local) {
       values.runSummary = 'Launch the example locally and inspect the ion density.';
       values.launch = 'mpiexec -n 1 ' + run;
