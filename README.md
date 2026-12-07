@@ -10,7 +10,7 @@ From the repository root, start a local server and open [the homepage](http://lo
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-The HTML, CSS, JavaScript, and media are served directly. The site uses OpenAI Sans when installed locally or available from OpenAI’s CDN, with bundled Inter as the fallback. The homepage uses the posters, video segments, and fallback movies in `assets/home-film/`.
+The HTML, CSS, JavaScript, and media are served directly. The site uses bundled Inter Regular and Medium. The homepage uses the posters, video segments, and fallback movies in `assets/home-film/`.
 
 ## Edit the guides
 
