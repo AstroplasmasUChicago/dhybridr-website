@@ -32,30 +32,28 @@ function followReadingPosition() {
     return;
   }
   if (top === anchorPosition) return;
+  const readingTop = narrowSection.matches
+    ? header.getBoundingClientRect().bottom
+    : reader.getBoundingClientRect().top;
   if (anchorPosition !== undefined) {
     // Native fragment scrolling can finish after pageshow, including a jump
     // clamped to the bottom when the selected heading is close to the end.
     const heading = document.getElementById(currentLink.hash.slice(1));
+    const headingTop = heading.getBoundingClientRect().top;
     const margin = parseFloat(getComputedStyle(heading).scrollMarginTop);
-    const target = Math.min(maxScroll, Math.max(0, top + heading.getBoundingClientRect().top - margin));
+    const target = Math.min(maxScroll, Math.max(0, top + headingTop - margin));
     if (Math.abs(top - target) <= 1) {
       anchorPosition = top;
       return;
     }
+    // A clicked heading lands with a scroll margin. Keep it active as it moves up to the edge.
+    if (top > anchorPosition && headingTop > readingTop) return;
     anchorPosition = undefined;
   }
   let active = sections[0];
-  if (top > 0 && maxScroll > 0) {
-    const inset = narrowSection.matches ? header.offsetHeight : 0;
-    const height = port.clientHeight - inset;
-    // A short article can reach the bottom before its later headings reach the top.
-    const progress = maxScroll < height ? top / maxScroll : .25;
-    const readingLine = inset + height * progress;
-    for (const section of sections) {
-      if (section.heading.getBoundingClientRect().top > readingLine) break;
-      active = section;
-    }
-    if (maxScroll - top < 1) active = sections[sections.length - 1];
+  for (const section of sections) {
+    if (section.heading.getBoundingClientRect().top > readingTop) break;
+    active = section;
   }
   highlight(active.link);
 }
