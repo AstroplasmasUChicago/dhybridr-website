@@ -48,27 +48,27 @@
       <article class="guide">
         <noscript><p>Enable JavaScript to select a machine and view its commands.</p></noscript>
         <h2 id="source">Get the source</h2>
-        <p data-for="midway2 midway3 aurora frontier polaris" hidden>From your terminal, <a data-for="midway2 midway3" hidden href="https://docs.rcc.uchicago.edu/connection/ssh/main/">connect to <span data-text="name"></span></a><a data-for="aurora polaris" hidden href="https://docs.alcf.anl.gov/dev-environment/ssh/">connect to <span data-text="name"></span></a><a data-for="frontier" hidden href="https://docs.olcf.ornl.gov/systems/frontier_user_guide.html#connecting">connect to Frontier</a>. You’ll start on a login node, where you can prepare simulation jobs.</p>
-        <p><span data-for="frontier" hidden>Start in your project’s Orion scratch directory. </span>These commands download the <a href="https://github.com/AstroplasmasUChicago/dHybridR">source code</a> and enter the new <code>dHybridR</code> directory. Run the remaining commands from there.</p>
+        <p data-for="midway2 midway3 aurora frontier polaris" hidden>From your terminal, <a data-for="midway2 midway3" hidden href="https://docs.rcc.uchicago.edu/connection/ssh/main/">connect to <span data-text="name"></span></a><a data-for="aurora polaris" hidden href="https://docs.alcf.anl.gov/dev-environment/ssh/">connect to <span data-text="name"></span></a><a data-for="frontier" hidden href="https://docs.olcf.ornl.gov/systems/frontier_user_guide.html#connecting">connect to Frontier</a>. You’ll start on a login node, where you prepare jobs.</p>
+        <p><span data-for="frontier" hidden>Start in your project’s Orion scratch directory. </span>Next, download the <a href="https://github.com/AstroplasmasUChicago/dHybridR">source code</a> and enter the new <code>dHybridR</code> directory.</p>
         <pre><code>git clone https://github.com/AstroplasmasUChicago/dHybridR.git
 cd dHybridR</code></pre>
         <h2 id="build">Build the executable</h2>
-        <p><code>just</code> runs the build instructions included with dHybridR.<span data-for="midway3 aurora frontier polaris" hidden> Choose CPU or GPU for the hardware you plan to run the simulation on.</span></p>
+        <p><code>just</code> runs dHybridR’s build instructions.<span data-for="midway3 aurora frontier polaris" hidden> Choose CPU or GPU to match your simulation hardware.</span></p>
         <details id="install-just">
           <summary>Install <code>just</code> (one-time setup)</summary>
-          <p>Check with <code>just --version</code>. If the command is missing, use the <a href="https://just.systems/man/en/pre-built-binaries.html">official installer</a> to install it in your home directory. On a cluster, run these commands on a login node.</p>
+          <p>Try <code>just --version</code>. If the command is missing, install <code>just</code> in your home directory using the <a href="https://just.systems/man/en/pre-built-binaries.html">official installer</a>.</p>
           <pre><code>mkdir -p "$HOME/.local/bin"
 curl --proto '=https' --tlsv1.2 -fsSL https://just.systems/install.sh \
   | bash -s -- --to "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 just --version</code></pre>
-          <p>The <code>export PATH</code> line tells your shell where to find <code>just</code>. Add that line to your shell’s startup file (<code>~/.bashrc</code> for Bash) to keep it for future logins.</p>
+          <p>To make <code>just</code> available at future logins, add the <code>export PATH</code> line to your shell’s startup file (<code>~/.bashrc</code> for Bash).</p>
         </details>
-        <p data-for="frontier-gpu" hidden>On a Frontier login node, run this command once to install the version of the AdaptiveCpp compiler that dHybridR needs. If that version is already installed, you can set <code>ACPP_ROOT</code> to its directory.</p>
+        <p data-for="frontier-gpu" hidden>On a Frontier login node, install the required AdaptiveCpp compiler once. If you already have that version, set <code>ACPP_ROOT</code> to its directory.</p>
         <pre data-for="frontier-gpu" hidden><code>./machines/frontier/install-adaptivecpp-frontier.sh</code></pre>
-        <p data-for="midway3 aurora frontier polaris" hidden>This command builds the 2D <span data-text="target"></span> executable. It sets up the cluster’s compiler, MPI for communication between processes, and HDF5 for writing simulation output.</p>
-        <p data-for="local" hidden>Install CMake and the GCC C++ and Fortran compilers. You’ll also need MPI for communication between processes and parallel HDF5 with Fortran support for writing simulation output.</p>
-        <p data-for="midway2" hidden>Save the <a href="downloads/midway2-compat.patch" download>compatibility patch</a> in the <code>dHybridR</code> directory on Midway2. These commands select the version of the source code the patch was written for and apply the changes needed by Midway2’s Intel 18 compiler and HDF5 1.10.</p>
+        <p data-for="midway3 aurora frontier polaris" hidden>Build the 2D <span data-text="target"></span> executable. The command loads the compiler, MPI for communication between processes, and HDF5 for simulation output.</p>
+        <p data-for="local" hidden>Install CMake and the GCC C++ and Fortran compilers. You’ll need MPI for communication between processes and parallel HDF5 with Fortran support for output.</p>
+        <p data-for="midway2" hidden>Save the <a href="downloads/midway2-compat.patch" download>compatibility patch</a> in the <code>dHybridR</code> directory on Midway2. Switch to the matching code version, then apply the patch for Intel 18 and HDF5 1.10.</p>
         <pre data-for="midway2" hidden><code>git checkout --detach 54f78ae7
 git apply midway2-compat.patch</code></pre>
         <p data-for="midway2" hidden>Build the 2D CPU executable with <a href="https://just.systems/man/en/">just</a> and C++11.</p>
