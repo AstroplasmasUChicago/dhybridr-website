@@ -85,6 +85,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes page-enter { from { opacity: .14 } to { opacity: 1 } }
+  .page-enter body { animation: page-enter 400ms ease-in-out }
   @view-transition { navigation: auto }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
     animation-duration: 400ms; animation-timing-function: ease-in-out;
