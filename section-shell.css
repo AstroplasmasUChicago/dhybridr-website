@@ -87,11 +87,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root { --page-fade-duration: 400ms; --page-fade-easing: ease-in-out }
   .section-menu .toc a { transition-property: color, transform }
-  @keyframes page-enter { from { opacity: .14 } to { opacity: 1 } }
-  .page-enter body { animation: page-enter 400ms ease-in-out }
+  .previous-page {
+    position: fixed; inset: 0; z-index: 2147483647; width: 100vw; height: 100%;
+    border: 0; pointer-events: none;
+  }
+  @keyframes fade-previous-page { to { opacity: 0 } }
+  .previous-page.fading {
+    animation: fade-previous-page var(--page-fade-duration) var(--page-fade-easing) forwards;
+  }
   @view-transition { navigation: auto }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
-    animation-duration: 400ms; animation-timing-function: ease-in-out;
+    animation-duration: var(--page-fade-duration); animation-timing-function: var(--page-fade-easing);
   }
 }

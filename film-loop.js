@@ -1,9 +1,14 @@
-(() => {
+dhybridrPage.mount(signal => {
   const film = document.getElementById('film');
   const button = document.getElementById('playback');
   const plate = film.parentElement;
+  const poster = document.querySelector('link[data-film-stem]');
+  const filmRevision = new URL(poster.href).search;
+  const network = navigator.connection;
 
-  const mime = 'video/mp4; codecs="avc1.64002a"';
+  const streamStem = poster.dataset.filmStem;
+  const codec = streamStem.endsWith('-desktop') ? 'avc1.640033' : 'avc1.64002a';
+  const mime = `video/mp4; codecs="${codec}"`;
   const Source = window.MediaSource || window.ManagedMediaSource;
   const canStream = location.protocol !== 'file:' && Source?.isTypeSupported(mime);
   if (!canStream && !film.canPlayType(mime)) return;
@@ -14,8 +19,9 @@
   let started = false;
   let failed = false;
   let restoringFile = false;
+  let startupFrames = 0;
   let fillBuffer;
-  let streamStem = filmStem;
+  let frameRequest, paintRequest;
   const intro = 5;
   const period = 3601 / 60;
 
@@ -25,31 +31,39 @@
   }
 
   function reflectMotion() {
-    const paused = restoringFile ? !wantsPlayback() : film.paused;
+    if (signal.aborted) return;
+    const paused = restoringFile || startupFrames ? !wantsPlayback() : film.paused;
     button.dataset.state = paused ? 'paused' : 'playing';
     button.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
   }
 
+  function releaseSource() {
+    if (frameRequest !== undefined) film.cancelVideoFrameCallback(frameRequest);
+    if (paintRequest !== undefined) cancelAnimationFrame(paintRequest);
+    if (film.src.startsWith('blob:')) URL.revokeObjectURL(film.src);
+  }
+
   function setSource(url) {
+    releaseSource();
     plate.classList.remove('has-frame');
     film.src = url;
     const source = film.src;
     function reveal() {
-      if (!failed && film.currentSrc === source) plate.classList.add('has-frame');
+      if (!signal.aborted && !failed && film.currentSrc === source) plate.classList.add('has-frame');
     }
     if (film.requestVideoFrameCallback) {
-      film.requestVideoFrameCallback(reveal);
+      frameRequest = film.requestVideoFrameCallback(reveal);
     } else {
       film.addEventListener('playing', () => {
-        requestAnimationFrame(() => requestAnimationFrame(reveal));
-      }, { once: true });
+        paintRequest = requestAnimationFrame(() => { paintRequest = requestAnimationFrame(reveal); });
+      }, { once: true, signal });
     }
   }
 
   function useFile() {
     const elapsed = film.currentTime;
     const position = elapsed < intro ? elapsed : intro + (elapsed - intro) % period;
-    const file = streamStem + '.mp4';
+    const file = streamStem + '.mp4' + filmRevision;
     let triedBlob = false;
 
     async function playFrom(time) {
@@ -63,47 +77,61 @@
         film.pause();
         reflectMotion();
         try {
-          const response = await fetch(file, { cache: 'force-cache' });
+          const response = await fetch(file, { cache: 'force-cache', signal });
           if (!response.ok) throw Error('Film unavailable');
-          const localFile = URL.createObjectURL(await response.blob());
+          const blob = await response.blob();
+          if (signal.aborted) return;
           film.addEventListener('loadedmetadata', () => {
             restoringFile = false;
             film.currentTime = time;
             syncMotion();
-          }, { once: true });
+          }, { once: true, signal });
           film.preload = 'metadata';
-          setSource(localFile);
+          setSource(URL.createObjectURL(blob));
           return;
         } catch {
+          if (signal.aborted) return;
           restoringFile = false;
         }
       }
       film.currentTime = time;
       syncMotion();
     }
-    if (position > 0) film.addEventListener('loadedmetadata', () => playFrom(position), { once: true });
-    film.addEventListener('ended', () => playFrom(intro));
+    if (position > 0) film.addEventListener('loadedmetadata', () => playFrom(position), { once: true, signal });
+    film.addEventListener('ended', () => playFrom(intro), { signal });
     film.addEventListener('error', () => {
       failed = true;
       button.hidden = true;
       plate.classList.remove('has-frame');
       film.hidden = true;
-    }, { once: true });
+    }, { once: true, signal });
     setSource(file);
   }
 
   function startStream() {
+    startupFrames = 30;
+    reflectMotion();
     if (Source === window.ManagedMediaSource) film.disableRemotePlayback = true;
     const media = new Source();
     const url = URL.createObjectURL(media);
     const events = new AbortController();
     const options = { signal: events.signal };
+    signal.addEventListener('abort', () => events.abort(), { once: true, signal: events.signal });
 
     // The dissolve contains the first five seconds of the next pass.
     // Repeat from frame 300 and append without seeking the decoder.
+    // Short segments let the film start promptly while building a playback buffer.
+    const opening = [
+      ['-intro.mp4', 30], ['-intro-rest.m4s', 30], ['-intro-tail.m4s', 60],
+      ['-intro-02.m4s', 60], ['-intro-03.m4s', 60], ['-intro-04.m4s', 60]
+    ];
+    const repeatStart = opening.length;
     const chunks = [
-      ['-intro.mp4', 60], ['-intro-tail.m4s', 240], ['-repeat-00.m4s', 300],
-      ['-repeat-01.m4s', 900], ['-repeat-02.m4s', 1200], ['-repeat-03.m4s', 1201]
+      ...opening, ['-repeat-00.m4s', 60],
+      ...Array.from({ length: 4 }, (_, part) => ['-repeat-00-' + (part + 1) + '.m4s', 60]),
+      ...Array.from({ length: 11 }, (_, part) => [
+        '-repeat-' + String(part + 1).padStart(2, '0') + '.m4s', part === 10 ? 301 : 300
+      ])
     ];
     const repeatBytes = new Map();
     let buffer, fetching = false, index = 0, cycle = 0, queuedFrames = 0;
@@ -113,17 +141,17 @@
       if (events.signal.aborted) return;
       events.abort();
       fillBuffer = null;
+      startupFrames = 0;
       repeatBytes.clear();
       useFile();
-      URL.revokeObjectURL(url);
       syncMotion();
     }
 
     async function fill() {
       if (!wantsPlayback() || !buffer || buffer.updating || fetching || events.signal.aborted) return;
       try {
-        if (buffer.buffered.length && film.currentTime - buffer.buffered.start(0) > 30) {
-          buffer.remove(0, film.currentTime - 10);
+        if (buffer.buffered.length && film.currentTime - buffer.buffered.start(0) > 15) {
+          buffer.remove(0, film.currentTime - 5);
           return;
         }
         const [suffix, frames] = chunks[index];
@@ -134,27 +162,26 @@
         fetching = true;
         if (!bytes) {
           const start = performance.now();
-          const response = await fetch(streamStem + suffix, options);
+          const response = await fetch(streamStem + suffix + filmRevision, { ...options, cache: 'force-cache' });
           if (!response.ok) throw Error('Film segment unavailable');
           bytes = await response.arrayBuffer();
           if (events.signal.aborted) return;
           const elapsedMs = performance.now() - start;
-          // Some browsers do not report connection speed. Before showing any
-          // frames, use the compact version if the actual opening fetch is slow.
-          if (index === 0 && streamStem.endsWith('-desktop') && elapsedMs > 800 &&
-              bytes.byteLength * 8 / elapsedMs < 3000) {
-            streamStem = filmBase + '-compact';
-            queueMicrotask(fill);
-            return;
-          }
+          // On a slower first fetch, buffer both half-second pieces before moving.
+          if (index === 0 && elapsedMs > 250) startupFrames = 60;
           downloadSecondsPerFilmSecond = elapsedMs / 1000 / (frames / 60);
-          if (index >= 2) repeatBytes.set(index, bytes);
+          // Let the HTTP cache hold the larger desktop segments between passes.
+          if (index >= repeatStart && streamStem.endsWith('-compact')) repeatBytes.set(index, bytes);
         }
-        if (index === 2) buffer.timestampOffset = cycle * period;
+        if (index === repeatStart) buffer.timestampOffset = cycle * period;
         buffer.appendBuffer(bytes);
         queuedFrames += frames;
+        if (startupFrames && queuedFrames >= startupFrames) {
+          startupFrames = 0;
+          syncMotion();
+        }
         if (++index === chunks.length) {
-          index = 2;
+          index = repeatStart;
           cycle++;
         }
       } catch {
@@ -181,6 +208,7 @@
   }
 
   function syncMotion() {
+    if (signal.aborted) return;
     if (!wantsPlayback() || restoringFile) {
       film.pause();
       reflectMotion();
@@ -192,7 +220,7 @@
       else useFile();
     }
     fillBuffer?.();
-    if (film.paused) film.play().catch(reflectMotion);
+    if (!startupFrames && film.paused) film.play().catch(reflectMotion);
   }
 
   reflectMotion();
@@ -200,14 +228,22 @@
   button.addEventListener('click', () => {
     userChoice = button.dataset.state === 'paused';
     syncMotion();
-  });
-  film.addEventListener('play', reflectMotion);
-  film.addEventListener('pause', reflectMotion);
-  reduced.addEventListener('change', () => { userChoice = null; syncMotion(); });
-  network?.addEventListener('change', syncMotion);
-  document.addEventListener('visibilitychange', syncMotion);
-  new IntersectionObserver(([entry]) => {
+  }, { signal });
+  film.addEventListener('play', reflectMotion, { signal });
+  film.addEventListener('pause', reflectMotion, { signal });
+  reduced.addEventListener('change', () => { userChoice = null; syncMotion(); }, { signal });
+  network?.addEventListener('change', syncMotion, { signal });
+  document.addEventListener('visibilitychange', syncMotion, { signal });
+  const observer = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     syncMotion();
-  }).observe(film);
-})();
+  });
+  observer.observe(film);
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    film.pause();
+    releaseSource();
+    film.removeAttribute('src');
+    film.load();
+  }, { once: true });
+});

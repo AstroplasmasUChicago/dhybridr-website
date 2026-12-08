@@ -1,4 +1,10 @@
-(() => {
+dhybridrPage.mount(function initGuide(signal) {
+  // On a direct visit the controller loads in the head. A routed visit already has its guide markup.
+  if (document.readyState === 'loading') {
+    document.addEventListener('readystatechange', () => initGuide(signal), { once: true, signal });
+    return;
+  }
+
   const machines = {
     midway3: { name: 'Midway3', targets: ['cpu', 'gpu'] },
     midway2: { name: 'Midway2', targets: ['cpu'] },
@@ -13,6 +19,9 @@
   const guideFiles = ['documentation.html', 'install.html', 'first-run.html'];
   const jobLink = document.querySelector('#job-download');
   let downloadUrl;
+  signal.addEventListener('abort', () => {
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+  }, { once: true });
 
   function content(key, mode) {
     const { name } = machines[key];
@@ -83,7 +92,7 @@
     const url = new URL(location.href);
     updateSelection(url);
     // File previews can restrict history. Guide links still carry the choice.
-    try { history.replaceState(null, '', url); } catch {}
+    try { dhybridrPage.replaceURL(url); } catch {}
     for (const link of document.querySelectorAll('a[href]')) {
       const destination = new URL(link.href);
       if (destination.origin !== url.origin || !guideFiles.includes(destination.pathname.split('/').pop())) continue;
@@ -117,8 +126,8 @@
   }
   for (const target of ['cpu', 'gpu']) addChoice(targetPicker, 'target', target, target.toUpperCase());
   picker.hidden = false;
-  picker.addEventListener('change', event => choose(event.target.value));
-  targetPicker.addEventListener('change', event => choose(select.value, event.target.value));
+  picker.addEventListener('change', event => choose(event.target.value), { signal });
+  targetPicker.addEventListener('change', event => choose(select.value, event.target.value), { signal });
 
   function restore() {
     const query = new URLSearchParams(location.search);
@@ -128,7 +137,7 @@
     choose(key, query.get('target'));
   }
   restore();
-  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); }, { signal });
 
   for (const code of document.querySelectorAll('.guide pre > code')) {
     const button = document.createElement('button');
@@ -144,6 +153,7 @@
     code.after(button, feedback);
 
     let clearFeedback;
+    signal.addEventListener('abort', () => clearTimeout(clearFeedback), { once: true });
     button.addEventListener('click', async () => {
       const text = code.textContent;
       let copied = false;
@@ -151,16 +161,16 @@
         await navigator.clipboard.writeText(text);
         copied = true;
       } catch {
-        if (code.textContent !== text) return;
+        if (signal.aborted || code.textContent !== text) return;
         const selection = window.getSelection();
         selection.selectAllChildren(code);
         try { copied = document.execCommand('copy'); } catch {}
         if (copied) selection.removeAllRanges();
       }
-      if (code.textContent !== text) return;
+      if (signal.aborted || code.textContent !== text) return;
       feedback.textContent = copied ? 'Copied' : 'Text selected. Use your device’s Copy command.';
       clearTimeout(clearFeedback);
       clearFeedback = setTimeout(() => { feedback.textContent = ''; }, copied ? 1600 : 5000);
-    });
+    }, { signal });
   }
-})();
+});

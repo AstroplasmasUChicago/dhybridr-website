@@ -1,6 +1,8 @@
 (() => {
-  const content = document.body;
   const script = document.currentScript;
+  const signal = script.pageSignal;
+  if (signal?.aborted) return;
+  const content = document.body;
   const delimited = script.hasAttribute('data-delimited');
   const equations = Array.from(content.querySelectorAll('[data-tex]')).filter(element => {
     const saved = element.querySelector('math annotation[encoding="application/x-tex"]');
@@ -11,9 +13,7 @@
     return;
   }
 
-  const engine = document.createElement('script');
-  engine.src = new URL('katex-autorender-0.16.47.min.js', script.src);
-  engine.onload = () => {
+  function render() {
     const options = { output: 'mathml', throwOnError: false };
     for (const equation of equations) {
       katex.render(equation.dataset.tex, equation, {
@@ -34,22 +34,34 @@
       });
     }
     fitMath(content.querySelectorAll('math'));
-  };
-  document.head.append(engine);
+  }
+
+  if (window.katex && window.renderMathInElement) {
+    render();
+  } else {
+    const engine = document.createElement('script');
+    engine.dataset.pageStyle = '';
+    engine.src = new URL('katex-autorender-0.16.47.min.js', script.src);
+    engine.addEventListener('load', render, { once: true, signal });
+    document.head.append(engine);
+  }
 
   function fitMath(formulas) {
     if (!formulas.length) return;
     const groups = new Map();
     for (const formula of formulas) {
-      let column = formula.parentElement;
+      let frame = formula.parentElement;
+      if (!frame.classList.contains('math-frame')) {
+        frame = document.createElement('span');
+        frame.className = 'math-frame';
+        if (formula.getAttribute('display') === 'block') frame.classList.add('display-math');
+        formula.replaceWith(frame);
+        frame.append(formula);
+      }
+      let column = frame.parentElement;
       while (['inline', 'contents'].includes(getComputedStyle(column).display)) {
         column = column.parentElement;
       }
-      const frame = document.createElement('span');
-      frame.className = 'math-frame';
-      if (formula.getAttribute('display') === 'block') frame.classList.add('display-math');
-      formula.replaceWith(frame);
-      frame.append(formula);
       if (!groups.has(column)) groups.set(column, []);
       groups.get(column).push(frame);
     }
@@ -80,9 +92,10 @@
         fit(target, contentRect.width);
       }
     });
+    signal?.addEventListener('abort', () => observer.disconnect(), { once: true });
     for (const column of groups.keys()) observer.observe(column);
     document.fonts.addEventListener('loadingdone', () => {
       for (const [column, width] of widths) fit(column, width);
-    });
+    }, { signal });
   }
 })();

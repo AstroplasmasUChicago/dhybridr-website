@@ -97,8 +97,6 @@ article pre { padding: 1rem; background: #f1f2f0; white-space: pre-wrap; overflo
   .toc { position: static; display: flex; align-items: baseline; gap: .7rem 1rem; flex-wrap: wrap }
 }
 @media (max-width: 520px) {
-  .plate video, .plate img { object-position: 5% center }
-  .viewer .plate::after { background-position: 5% center }
   .intro p { max-width: 18rem }
   .foot { align-items: start; flex-direction: column; padding-inline: var(--inset) }
 }

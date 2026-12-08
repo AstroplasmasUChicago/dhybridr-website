@@ -12,6 +12,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 The HTML, CSS, JavaScript, and media are served directly. The site uses bundled Inter Regular and Medium. The homepage uses the posters, video segments, and fallback movies in `assets/home-film/`.
 
+## Add a page
+
+Pages that use the shared site head automatically get the crossfade, including nested HTML pages and directory indexes. The page-head check discovers new HTML files on every push and pull request and reports missing or outdated transition assets. Run it locally with `python3 tools/check_page_heads.py`.
+
 ## Edit the guides
 
 - `documentation.html`, `install.html`, and `first-run.html` contain the guide text.

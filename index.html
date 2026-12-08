@@ -6,48 +6,52 @@
   <meta name="theme-color" content="#fcfcfa">
   <meta name="description" content="A GPU-accelerated, performance-portable, relativistic hybrid PIC code">
   <title>dHybridR</title>
-  <style>
+  <style data-page-style>
     /* Painted with the page, even before the full poster or player arrives. */
     :root {
-      --film-poster: url("assets/home-film/periwinkle-desktop.webp");
-      --opening-frame: url("data:image/webp;base64,UklGRkACAABXRUJQVlA4IDQCAADQFQCdASoAAZAAPolEmksurqiiozN64dARCWlu4DRYVaa/fGT3wULJ+5lmBOdimeNaRCfoOHsRhaBLLBoIpbYp15oVdOn7sESM+tjAf6pj5dQIvvV0enFUOBI/vfs+sosXk4T69VmOhmCgvDEv4hlMnSrCfRfjqFEsB7zcC7wqWL2hMAPLslJcieM2fi8N+U3cDa4wc+UzLxpLOxwoc1UOsHvZJINSTwU8lCV15gCZQdTaL/BwwAAA+8cuR//wQX8QX8QVpX+He7ObeghjrgF7l+WQAcoXVAbOk78xtMwpGxsQYKs4SU7U4FAu6JScpTJLlDalzY3pICu3rzIMwc931loKdqD4qMw7D59WlSqIShrsWAgLHZ/ma+PSslgF3ovPbMtaTtvfoY+2LWbadY69mCV5LVQXENlsiX1YDfaApXhbEmwR2FG72kzxkaVL7BaCCvg1WI2lLF7AL2GcHYSZwzx44/RxZ3YpN0FWEu9RTbmz+jQ4C/AEryGYu8wjcwyRQ9rlmoI4lVv5cZaxMJd4DI2DQvox1RZvsoVN9RMYa+VrnRZZqOEpZd3lPkp3J1hbqzM0vAZMaQO+LSQBmJuaaXDCKcXyWkzROEhycp6PsYmqkUkgPupemdnTy1+nN/YpwrClthgxWvKsAM4H7MEWyeHUgIImht4SpwpmAQTUf0W6L/Laci6RtHLr4ZM8E/CPdm4oHSAcAmwF3JaRReNNrtkNKLOkLGlWu5vbGUqlj4QAAAA=");
+      --film-poster: url("assets/home-film/periwinkle-desktop.webp?v=full-domain-1");
+      --opening-frame: url("data:image/webp;base64,UklGRtgCAABXRUJQVlA4IMwCAABwHwCdASoAAQABPsFYp1CntygnIXF6ouAYCWlu4MiVqvcVbEJlpTbajgxHqXrxj0ACE9p7cviSd5VvLRHPqc9jQn0KHHHKRrXCQHJkqrh25Q/w9EpdaokrcPuVubkQ3t0hC2GTI9toWzNXY7BReKdZq/Ze7e91Sy3NA+LC6p1yN0ZazAjoACZOurABF7owCDxyNnpCiTEDDJtlQV9MTTBythATy0Z7pkTY026SZq70A+S03NFXtsHmaOiMDnOBm/CLb++oxIXU5pszRdSsCvs08K7aUNFnJFKDQMptGXIWhrAKmcFOnMM7Epb+BFiRNoW6AekzYpN8Sm/TQIP0UPf5VMcwAAD+BoHL/xQ81vlZFn7Dk2vo3idl6X0j0xQvZMlRpjpjCtiFY9zrP77r0EiKTQdkYUuptkVX0oyKevT8J8OdD9ZC9CVZwJDpt507Fqu8k2+5asWbzNoBRutWC1F2FBIsh/CnIjPgrFFCIIvBWOFVxymW/yIF6I2OaxwYMFhkN4tN6jwT6NzrZGrS0ggpgqm8IqY7C9iLiF6ZtLNYQDYKsTsf4GIvPxIoUa5qR+W7WbCa5OOpziQvggWirs8cG1k4bCYc/vlq1CFEKIEPXNk8FsiRhq6xB0uYNTx0i1AMX/maEF8z6QdSu1IwmXcbtnmOdjpNgc0PG/20Y3o25B/WniLg8iLYZRBkSFECTSwptsKiWSOzEl8TTW9IxpzrqpjFJOSpsJwYMpiMp+jcfXEP+cugQ7lzWGmUesbEMzowHc/R/mD5AsXY50qxIb3cGGQPtUalUIrqx0Jos2ps07n3/6HA/pG+YtrPeBiBNSQ4ZO/bKIAqFWhCSBe5AvAkLhxxt6e8Fmwz6Md6jt05zBbEEecm8ZPhOrjZ59SCPgnuWiZ0bGe8F5P6vnb5u5zoqHDdAJ2tSPZCZJuNlTT0m1gPw9P4q3hm/hAAAA==");
     }
     [data-film-palette="sea-glass"] {
-      --opening-frame: url("data:image/webp;base64,UklGRiwCAABXRUJQVlA4ICACAABQFgCdASoAAZAAPolAmkslLaiiorFaIbARCWlu4DBoVaUpulnpq7WTO3H2T9zKur5b7AKgsVQtUtDDaWxWKEy5099iQiK43l18jv08YZS7v329HgaHe3TIygnADmfChevkAxtwz9BCTCzg56klcqWYIH+zFAiwDNQAThoGW9Hwc4v6AQVoPcHk/wLt9yHv4e5qEOO0oVykQP4wsTbgk06drG0O9vgCcnMczoJk1jGzjj/eCYPJhMasQ/FEAP5zCjn1aTaSM//gP4l/YFr8wEKejfqzjR81KmRK1V5Ksmrmhf4oaDiVqbu0K+hkOae2hfongacJDiktSKOwAOHgtBalKvku+c2dr28CSvhpfp62oOmYNvMcDMtu8Go/joEYzv/Xy5pdzYFaHjm+NPRlHVxfVHDufWd46K7hW5UsivWqA5rohnnLbeTKcnn+22CRarm+hBeaWjrfRRoHnEyUOfGzrpGekhNva8jm/ROdxNbgpY/4wArRFTYbRrfZw8KTOXXnj0d+kKS5Q2a1XrKi64vMevo5QIlMpzyW8JmoLSAGEXAMkG21b3qS9RXFRdr4KRNLCypuTr6HvBMpe53ANzqpOQzUPuVQGY72Tz0pI/mCojwWBBCSR6mB7VCSyzfejBTuAPjEMnZlS2SD701HZkYkVfSrdnatLAkEsz/cDWIMQc1EjuPBvPk5AKvjGd1QJL5vOA/N/s3MwAJpKTdwZAAA");
+      --opening-frame: url("data:image/webp;base64,UklGRtoCAABXRUJQVlA4IM4CAACwHgCdASoAAQABPsFcqFCnsyijojD6omAYCWlu4E+9qWbalfBiIJql68Y9wA1SD3U9XGRGiicGLz2jA5cCNPG0JDE98o7QDB6OGvmkychQ8HdNmrblW0uiZU75epaztzL+qVOmQXyVWyvYPLAuKQXVJMgN1z0oUw0Qbpr1j4uxCqpkg2kCwJ3rSArRE3n4200MJbJ43C00+/ZcqRrFaApb/X7U6TOcJlL5///DaWQjgIXcfjR8ZTRd6dpxgshErefN4EHvEYMc0xRA7Ix+QdxKhemQFrOwST5fgnUbFx7ovjS/suz0UjnM+rUfFWyhmQsPENkEDTtue9tb+bkqAADioPM8A9o//X3xR6edZOQ9a9A4IzHmAYV7sKOZ8GggRDokK+OMqtX7+ma1mmmh9XS4hLSBAEV5y1dnHV7y731EKRPgzKUquJE9piKvekIpBuNXwDNy3IhX/wbXz5Z+d18f94ipNXOGnBDDjiH89y8HyXrKv3cIckFJ+AMldntU5hoCPNMDpeYDuM2B7nBqXCyPXkebRn8HdXPAq+AtmxtQ13W2njCMmlr+u8dgozY/AECiLVehfW4EblNa1TiZ/+uJ4xp2/vozYcpkwSa6Pi/kTaCAzoN8BHS9OPhRpnQYDkx0MqpN+13kmxu18nz3gSco8CXwl/wYZsZI2Taja1Jdo12NUN2rRtD7zOi1JSUutmQ4h2GqV0MGxb/D/ubrhliBFW/nzr4f3+T2GZpAXLRTuqqXPxP+RnIoqBt56dCyW8Q3M2T9smvHEqcokxAWm41DUZ0DEmvRp3cVuXLlv6kez62XKdBc41kNhcCVFvpkJNG2iNboHbEh5HmzWKRyK0PqiWlVdvrMlWCmmpR264ACbbjfZH81NhuHkt7wSSF4UhzvlPUjbGAQdManYP3Vg+Ax4vwRWaSC0y5t2rFSd62cBUEwaDBlOC3QIYZoAAAA");
     }
     [data-film-palette="apricot"] {
-      --opening-frame: url("data:image/webp;base64,UklGRkYCAABXRUJQVlA4IDoCAAAwFgCdASoAAZAAPolCm0qqqqYiJZR6OVARCWlu4DTIYqOStlBX/TpJ/5fp3nCntpypI/vbQULKuXMr5U5YsHbasjy6LtmEhYjdkZ4q9qI3tjqYYQZP1zdLzfrfflVm3UjGXlsyDfxXZIsXeTQJdMCrJCgOEqNO3/G+zhbAZf27l2pCOvgwqLZ5cnOtkzTfYDki1SdfSDZ2e3gdZ5MXoGIyTJRFxbOiwLkl2YfyT5ysnU2gblBOwia5FgAA3Bk3dQu9+F5Kbk2VEitFyKsWHD3G1GGZbSSJeSmktmPQfiwFwHipF0yHnUvGlJ5AEbushSjkxN0bMMrcowMdpBgJA2ZnEzhiFXRt/TTFHMJc2PHBky3BN1dkxGaZ6qH4lnq+Gv/robEVsvlgwJZpfzMjtJxVpvMSpcY2JNxLnXqjEUYyHE/fFqyxdC33rbYodrZxpnM7i//ttlXSLfYLWDq1b0CXHXkx6MTeIc90pcu6f0uFet0TvkDdAMkx/Fu9JKXIFzOAbIKui88+xR9H9sQDZESirId3GA7H9Zks8xPOByQJlvtTL81BkbNfoOLghw3HCxVzXCvGunLARoM7aNz82pHCZeS9aEb7JcdM7aGxDPE2iLwDDZArAdun0LnFk/0htwYGYAomUZVduJVzTkNH23kBDgxIsBjYlax3g1cgF30fu84VmQbRkIQvi9weiq2sHcWCtQph5rWX4G6P5OOn718fW6ulHpAq0MrZz66clpuWeGnlBrw58i0AAAA=");
+      --opening-frame: url("data:image/webp;base64,UklGRvACAABXRUJQVlA4IOQCAADwHgCdASoAAQABPsFep1A0KagipVEqAoAYCWlu4OQWNsnIWJ2tSIOjju9JfFj3M8gD8bgDmzQjf5uOsTOA/RWVv9KNApOSUBwRzhsnOA4STpe21g8MqlMGEoy/dBJeNSAihD/6jTvPfKaiZ4LohPm3nRZVQPJIHLg75v4tyPhz5/qOJlv8GlFyiUvqBPhjU3wMQLtkXNxkhjO24ZTz/62qNjGKxaVIErXBm2yHx4kRn8ibhITp9ats3h8/4N/lOYPK0f9hth7Xe7l1PIJ1EYIDtyhYOHUOZWzuLAl/nL2yX7zO9EkD+Ig2/XHguu8+GDLhw+bRO8da33y6iXtzuEO4AP34v0wu1b5k4UJmnaxBWm4va4B1I+UH90cgP6j++HZExxOj5MAoh093vdhnSq6BQNqH40aBUQvBzbuRZrplouFZJyLnF4+mOMOMK/cuDF6GiMk2fn6XQvzOE00zBi4aSapJqFzahnrynv+zJ1Y4fBV/OfGmxVuGs2ZEwJcHt5AVNfShYlA+ahSVXgpEywCOViY2jKw78Vo5Zn2NaQ/iBjq4g7op0yiKHw+cES4sb3OzfcbLPwZ3mMYwmNcFWD8FwPglixaBcnpz7mY4qvhN0kfUzrq7vvlCp5X//LEYEpQnYRW3bD+RDOOI8R9HgN57Y7o7KUkOvq8DdLjAxg/QJpeIYbpUlLgziwRxBL0ydNorz5odk5fEdrU6ic9eYggtelPlVW97wm+T43xBvLIaerGze9uQ0YkJAYGgSRCk8w56jw+5CJ0aRbLXu7ymEMMfwLzbMxmdDmTrrEJGsPYRunufGwMXgKDDMAmxtsqRM+L0Bq1+7oIZT4TlEa6FT8ytXFqAft5+wr/rbjrjHOMOqvZd+RJQRhAwLhSeLEin3TzKUwQOo5rq/tOolScA/T/r0+fOWv9B2HcttbiqUnGSrp47LMJua1tOL+9AvnwQg2bP/4NP5THGKuTy5lqqOKZkLQAAAA==");
     }
     @media (max-width: 720px) {
-      :root { --film-poster: url("assets/home-film/periwinkle-compact.webp") }
+      :root { --film-poster: url("assets/home-film/periwinkle-compact.webp?v=full-domain-1") }
     }
   </style>
-  <script>
-    if (['#model', '#model-title', '#density'].includes(location.hash)) {
-      location.replace('model.html' + location.hash);
-    }
-    const palettes = ['periwinkle', 'sea-glass', 'apricot'];
-    const filmPalette = palettes[Math.floor(Math.random() * palettes.length)];
-    const network = navigator.connection;
-    const compactFilm = matchMedia('(max-width: 720px)').matches || network?.saveData ||
-      ['slow-2g', '2g', '3g'].includes(network?.effectiveType) || (network?.downlink > 0 && network.downlink < 3);
-    const filmBase = 'assets/home-film/' + filmPalette;
-    const filmStem = filmBase + (compactFilm ? '-compact' : '-desktop');
-    const posterPreload = document.createElement('link');
-    posterPreload.rel = 'preload';
-    posterPreload.as = 'image';
-    posterPreload.href = filmStem + '.webp';
-    posterPreload.fetchPriority = 'high';
-    document.documentElement.dataset.filmPalette = filmPalette;
-    document.documentElement.style.setProperty('--film-poster', 'url("' + filmStem + '.webp")');
-    document.head.append(posterPreload);
+  <script data-page-setup>
+    (() => {
+      if (['#model', '#model-title', '#density'].includes(location.hash)) {
+        location.replace('model.html' + location.hash);
+      }
+      const palettes = ['periwinkle', 'sea-glass', 'apricot'];
+      const filmPalette = palettes[Math.floor(Math.random() * palettes.length)];
+      const compactFilm = matchMedia('(max-width: 720px)').matches;
+      const filmBase = 'assets/home-film/' + filmPalette;
+      const filmRevision = '?v=full-domain-1';
+      const filmStem = filmBase + (compactFilm ? '-compact' : '-desktop');
+      const posterPreload = document.createElement('link');
+      posterPreload.dataset.pageStyle = '';
+      posterPreload.dataset.filmStem = filmStem;
+      posterPreload.rel = 'preload';
+      posterPreload.as = 'image';
+      posterPreload.href = filmStem + '.webp' + filmRevision;
+      posterPreload.fetchPriority = 'high';
+      document.documentElement.dataset.filmPalette = filmPalette;
+      document.documentElement.style.setProperty('--film-poster', 'url("' + posterPreload.href + '")');
+      document.head.append(posterPreload);
+    })();
   </script>
   <link rel="stylesheet" href="links.css">
-  <link rel="stylesheet" href="site.css">
-  <script defer src="film-loop.js"></script>
+  <link rel="stylesheet" href="site.css?v=full-domain-1">
+  <script data-page defer src="film-loop.js?v=full-domain-1&nav=3"></script>
   <link rel="stylesheet" href="layout.css">
-  <link rel="stylesheet" href="section-shell.css">
-  <script src="page-transition.js"></script>
+  <link rel="stylesheet" href="section-shell.css?v=3">
+  <script src="page-snapshot.js?v=4"></script>
+  <script src="page-transition.js?v=4"></script>
 </head>
 <body class="viewer">
   <a class="skip" href="#film-caption">Skip to film controls</a>
@@ -79,6 +83,6 @@
       </figcaption>
     </figure>
   </main>
-  <script async src="navigation.js" fetchpriority="low"></script>
+  <script data-page async src="navigation.js?v=3" fetchpriority="low"></script>
 </body>
 </html>

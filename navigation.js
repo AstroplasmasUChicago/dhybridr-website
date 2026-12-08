@@ -1,4 +1,4 @@
-(() => {
+dhybridrPage.mount(signal => {
   if (!['http:', 'https:'].includes(location.protocol)) return;
   const hinted = new Set();
 
@@ -8,11 +8,13 @@
     hint.rel = 'prefetch';
     hint.href = url;
     document.head.append(hint);
+    signal.addEventListener('abort', () => hint.remove(), { once: true });
     hinted.add(url);
   }
 
   for (const link of document.querySelectorAll('a[data-prefetch]')) {
     let timer;
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
     function warm() {
       const network = navigator.connection;
       if (document.hidden || !navigator.onLine || link.origin !== location.origin ||
@@ -27,10 +29,10 @@
     }
     link.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'touch') hover();
-    });
-    link.addEventListener('pointerleave', () => clearTimeout(timer));
-    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) warm(); });
+    }, { signal });
+    link.addEventListener('pointerleave', () => clearTimeout(timer), { signal });
+    link.addEventListener('focus', () => { if (link.matches(':focus-visible')) warm(); }, { signal });
     if (link.matches(':focus-visible')) warm();
     else if (matchMedia('(any-hover: hover)').matches && link.matches(':hover')) hover();
   }
-})();
+});
