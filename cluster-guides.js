@@ -6,34 +6,35 @@ function clusterJob(machine, target, run) {
   } else if (machine === 'midway3' && !gpu) {
     environment = ['module load oneapi/2025.3 hdf5/2.1.1+oneapi-2025.3'];
   } else if (machine === 'aurora') {
-    environment = ['module restore', 'module load hdf5'];
+    environment = ['module load hdf5'];
   } else {
     environment = ['DH_MODE=' + target + ' source ../machines/' + machine + '/' + machine + '.sh'];
   }
-  if (gpu) environment.push('export OMP_TARGET_OFFLOAD=MANDATORY');
+  if (gpu && machine !== 'aurora') environment.push('export OMP_TARGET_OFFLOAD=MANDATORY');
 
   if (machine === 'aurora' || machine === 'polaris') {
     const polaris = machine === 'polaris';
     const filename = machine + '-' + target + '-first-run.pbs';
     let launcher = 'mpiexec -n 1';
     if (gpu) {
-      environment.push('export OMP_NUM_THREADS=1  # Use one CPU thread for this GPU run.');
+      if (polaris) environment.push('export OMP_NUM_THREADS=1  # Use one CPU thread for this GPU run.');
       launcher += polaris
         ? ' --depth=1 --cpu-bind depth ../machines/polaris/polaris-gpu-bind.sh'
         : ' ../machines/aurora/gpu_tile_compact.sh';
     }
     return {
-      filename, launch: 'qsub -A YOUR_PROJECT ' + filename, queue: 'qstat -u "$USER"',
+      filename, launch: (polaris ? 'qsub -A YOUR_PROJECT ' : 'qsub ') + filename, queue: 'qstat -u "$USER"',
       script: [
         '#!/bin/bash -l',
         '#PBS -N dhr-first',
+        ...(polaris ? [] : ['#PBS -A YOUR_PROJECT']),
         '#PBS -q debug',
         polaris ? '#PBS -l select=1:system=polaris' : '#PBS -l select=1',
         '#PBS -l walltime=00:20:00',
-        polaris ? '#PBS -l filesystems=home:eagle' : '#PBS -l filesystems=home:flare',
+        polaris ? '#PBS -l filesystems=home:eagle' : '#PBS -l filesystems=YOUR_FILESYSTEMS',
         '#PBS -j oe',
         '',
-        'cd "$PBS_O_WORKDIR" || exit 1  # Return to the directory where you ran qsub.',
+        'cd "$PBS_O_WORKDIR"',
         ...environment,
         launcher + ' ' + run
       ].join('\n')

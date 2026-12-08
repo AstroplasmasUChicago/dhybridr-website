@@ -50,6 +50,7 @@
         <noscript><p>Enable JavaScript to select a machine and view its commands.</p></noscript>
         <h2 id="source">Get the source</h2>
         <p data-for="midway2 midway3 aurora frontier polaris" hidden>From your terminal, <a data-for="midway2 midway3" hidden href="https://docs.rcc.uchicago.edu/connection/ssh/main/">connect to <span data-text="name"></span></a><a data-for="aurora polaris" hidden href="https://docs.alcf.anl.gov/dev-environment/ssh/">connect to <span data-text="name"></span></a><a data-for="frontier" hidden href="https://docs.olcf.ornl.gov/systems/frontier_user_guide.html#connecting">connect to Frontier</a>. You’ll start on a login node, where you prepare jobs.</p>
+        <p data-for="aurora" hidden>Start in a working directory provided by your Aurora allocation and accessible from compute nodes.</p>
         <p><span data-for="frontier" hidden>Start in your project’s Orion scratch directory. </span>Next, download the <a href="https://github.com/AstroplasmasUChicago/dHybridR">source code</a> and enter the new <code>dHybridR</code> directory.</p>
         <pre><code>git clone https://github.com/AstroplasmasUChicago/dHybridR.git
 cd dHybridR</code></pre>
@@ -69,7 +70,8 @@ just --version</code></pre>
         </details>
         <p data-for="frontier-gpu" hidden>On a Frontier login node, install the required AdaptiveCpp compiler once. If you already have that version, set <code>ACPP_ROOT</code> to its directory.</p>
         <pre data-for="frontier-gpu" hidden><code>./machines/frontier/install-adaptivecpp-frontier.sh</code></pre>
-        <p data-for="midway3 aurora frontier polaris" hidden>Now, build the 2D <span data-text="target"></span> executable. The command loads the compiler, MPI for communication between processes, and HDF5 for simulation output.</p>
+        <p data-for="midway3 frontier polaris" hidden>Now, build the 2D <span data-text="target"></span> executable. The command loads the compiler, MPI for communication between processes, and HDF5 for simulation output.</p>
+        <p data-for="aurora" hidden>On the login node, build the 2D <span data-text="target"></span> executable.</p>
         <p data-for="local" hidden>Install CMake and the GCC C++ and Fortran compilers. You’ll need MPI for communication between processes and parallel HDF5 with Fortran support for output.</p>
         <p data-for="midway2" hidden>Save the <a href="downloads/midway2-compat.patch" download>compatibility patch</a> in the <code>dHybridR</code> directory on Midway2. Switch to the matching code version, then apply the patch for Intel 18 and HDF5 1.10.</p>
         <pre data-for="midway2" hidden><code>git checkout --detach 54f78ae7
