@@ -13,11 +13,21 @@ const page = readFileSync(template, 'utf8').replace(
   /\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]/g,
   (_, inline, display) => {
     const displayMode = display !== undefined;
-    const math = context.katex.renderToString((display ?? inline).trim(), { displayMode });
+    const tex = (display ?? inline).trim();
+    const render = source => context.katex.renderToString(source, { displayMode });
     if (displayMode) {
-      return '<span class="equation-row"><span class="math-frame display-math">' + math + '</span></span>';
+      const math = render(tex.replaceAll('\\allowbreak', ''));
+      let frames = '<span class="math-frame display-math">' + math + '</span>';
+      if (tex.includes('\\allowbreak')) {
+        // Keep one equation number and one TeX source for both line lengths.
+        const lineBreak = tex.includes('\\begin{aligned}') ? '\\\\ &' : '\\\\';
+        let wrapped = tex.replace(/\\allowbreak\b\s*(?:\\(?:qquad|quad)\b\s*)?/g, lineBreak + ' ');
+        if (!tex.includes('\\begin{')) wrapped = '\\begin{gathered}' + wrapped + '\\end{gathered}';
+        frames += '<span class="math-frame display-math wrapped-math" hidden>' + render(wrapped) + '</span>';
+      }
+      return '<span class="equation-row">' + frames + '</span>';
     }
-    return '<span class="math-frame">' + math + '</span>';
+    return '<span class="math-frame">' + render(tex) + '</span>';
   }
 );
 writeFileSync(output, page);

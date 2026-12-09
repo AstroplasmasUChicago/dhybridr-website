@@ -10,7 +10,7 @@ From the repository root, start the preview with Go and open [the homepage](http
 go run tools/preview.go
 ```
 
-The HTML, CSS, JavaScript, and media are served directly. The site uses bundled Inter Regular and Medium. The homepage opens on a shear-flow poster from `assets/home-film/`, then cycles through three 45-second movies showing shear flow, driven turbulence, and the Bell instability. Each movie gets a random palette from the desktop or compact versions in `assets/home-film/playlist/`.
+The HTML, CSS, JavaScript, and media are served directly. The site uses bundled Inter Regular and Medium. The homepage opens on a shear-flow poster from `assets/home-film/`, then cycles through three 45-second movies showing shear flow, driven turbulence, and the Bell instability. Each movie gets a random palette. The player chooses a rendition from `assets/home-film/playlist/` based on the film pane and connection speed, including a lower-bitrate Bell movie for slower connections.
 
 ## Add a page
 

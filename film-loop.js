@@ -10,13 +10,12 @@ dhybridrPage.mount(signal => {
   const clips = [...captions.keys()];
   const palettes = ['periwinkle', 'sea-glass', 'apricot'];
   const openingPalette = document.documentElement.dataset.filmPalette;
-  const compact = matchMedia('(max-width: 720px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const network = navigator.connection;
   const overlap = 3;
   const failed = new Set();
   let inView = false;
-  let userChoice = null;
+  let userChoice = history.state?.filmPaused ? false : null;
   let blending = false;
   let described = current;
   let tickRequest = 0;
@@ -26,11 +25,32 @@ dhybridrPage.mount(signal => {
       (userChoice ?? (!reduced.matches && !network?.saveData));
   }
 
+  function rendition(clip) {
+    // Completed same-origin transfers give browsers without connection hints a measured rate.
+    // Use the most recently finished substantial transfer, ignoring browser cache hits.
+    let sample;
+    for (const entry of performance.getEntriesByType('resource')) {
+      if (entry.transferSize > 8192 && entry.name.startsWith(location.origin + '/') &&
+          entry.duration > 0 && (!sample || entry.responseEnd > sample.responseEnd)) sample = entry;
+    }
+    const mbps = sample ? 8 * sample.transferSize / (1000 * sample.duration) : (network?.downlink || 0);
+    const constrained = network?.saveData || (network?.downlink > 0 && network.downlink < 2.5) ||
+      mbps < 2.5;
+    if (constrained) return clip === 'bell-45s-gentler' ? 'low' : 'compact';
+
+    const shear = clip === 'shear';
+    const density = Math.min(devicePixelRatio, 1.25);
+    const fitsCompact = plate.clientWidth * density <= (shear ? 768 : 1032) &&
+      plate.clientHeight * density <= (shear ? 768 : 720);
+    // Desktop shear peaks below the other desktop movies, which can average over 10 Mbps.
+    return fitsCompact || mbps < (shear ? 5 : 14) ? 'compact' : 'desktop';
+  }
+
   function loadClip(video, clip, palette = palettes[Math.floor(Math.random() * palettes.length)]) {
     video.dataset.clip = clip;
     video.dataset.palette = palette;
     video.preload = 'auto';
-    const size = compact.matches ? 'compact' : 'desktop';
+    const size = rendition(clip);
     video.src = 'assets/home-film/playlist/' + clip + '-' + palette + '-' + size + '.mp4';
     if (video === current && !plate.classList.contains('has-frame')) {
       const source = video.src;
@@ -97,10 +117,6 @@ dhybridrPage.mount(signal => {
       // Keep the outgoing frame opaque, even if the incoming decoder takes longer to start.
       const progress = Math.min(1, next.currentTime / overlap);
       next.style.opacity = progress;
-      if (current.dataset.clip !== next.dataset.clip) {
-        captions.get(current.dataset.clip).style.opacity = 1 - progress;
-        captions.get(next.dataset.clip).style.opacity = progress;
-      }
       if (progress >= 0.5 && next !== described) describe(next);
       if (progress >= 1) {
         [current, next] = [next, current];
@@ -148,7 +164,6 @@ dhybridrPage.mount(signal => {
         button.hidden = true;
       }
     }
-    for (const caption of captions.values()) caption.style.removeProperty('opacity');
     describe(replacement ? current : null);
     syncMotion();
   }
@@ -165,9 +180,14 @@ dhybridrPage.mount(signal => {
   button.hidden = false;
   button.addEventListener('click', () => {
     userChoice = button.dataset.state === 'paused';
+    // Only a deliberate pause follows this history entry through Back or a router remount.
+    try { history.replaceState({ ...history.state, filmPaused: !userChoice }, ''); } catch {}
     syncMotion();
   }, { signal });
-  reduced.addEventListener('change', () => { userChoice = null; syncMotion(); }, { signal });
+  reduced.addEventListener('change', () => {
+    userChoice = history.state?.filmPaused ? false : null;
+    syncMotion();
+  }, { signal });
   network?.addEventListener('change', syncMotion, { signal });
   document.addEventListener('visibilitychange', syncMotion, { signal });
   const observer = new IntersectionObserver(([entry]) => {

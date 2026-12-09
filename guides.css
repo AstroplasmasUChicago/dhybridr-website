@@ -1,6 +1,7 @@
 .machines, .build-target { min-width: 0; margin: 0; padding: 0; border: 0 }
 .machines legend, .build-target legend { padding: 0 }
 .guide-list a { display: flex; align-items: center }
+.reader > article.guide { max-width: 72ch }
 .guide :is(p, footer) a { text-decoration: underline; text-underline-offset: .16em }
 .guide h2 { font-size: clamp(1.45rem, 2.2vw, 1.7rem); margin-top: 2.1rem }
 .guide p { margin-top: .6rem }

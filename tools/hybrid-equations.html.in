@@ -9,12 +9,14 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/math/fonts/KaTeX_Main-Regular.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/math/fonts/KaTeX_Math-Italic.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/math/fonts/KaTeX_Main-Bold.woff2">
-  <link rel="stylesheet" href="links.css">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/math/fonts/KaTeX_Size2-Regular.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin media="(min-width: 721px)" href="assets/math/fonts/KaTeX_AMS-Regular.woff2">
+  <link rel="stylesheet" href="links.css?v=2">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="layout.css">
-  <link rel="stylesheet" href="section-shell.css?v=4">
-  <script src="page-snapshot.js?v=5"></script>
-  <script src="page-transition.js?v=4"></script>
+  <link rel="stylesheet" href="section-shell.css?v=5">
+  <script src="page-snapshot.js?v=6"></script>
+  <script src="page-transition.js?v=6"></script>
   <link rel="stylesheet" href="assets/math/math.css?v=5">
   <style>
     #hybrid-equations article { max-width: 72ch }
@@ -46,8 +48,9 @@
     .code-equation-list dd { flex: 4 1 25rem; margin: 0; min-width: 0 }
     .code-equation-list p { margin-top: .4rem }
   </style>
-  <script data-page defer src="assets/math/render.js?v=6"></script>
-  <script data-page defer blocking="render" src="section-menu.js?v=4"></script>
+  <script data-page defer src="guides.js?v=5"></script>
+  <script data-page defer src="assets/math/render.js?v=8"></script>
+  <script data-page defer src="section-menu.js?v=5"></script>
 </head>
 <body class="section-page">
   <a class="skip" href="#equations">Skip to the equations</a>
@@ -65,15 +68,21 @@
           <a href="#code-equations">Equations in code units</a>
         </nav>
       </details>
+      <script>
+        // Set the initial phone menu before the article paints.
+        if (matchMedia('(max-width: 720px) and (min-height: 481px), (max-width: 599px)').matches) {
+          document.currentScript.previousElementSibling.open = false;
+        }
+      </script>
     </header>
     <main class="reader" id="hybrid-equations" tabindex="0" aria-labelledby="page-title">
       <header class="section-heading">
-        <img class="section-field" src="assets/section-field/periwinkle.webp" alt="" width="1248" height="702" fetchpriority="high">
+        <img class="section-field" src="assets/section-field/periwinkle.webp" alt="" width="1248" height="702">
         <h1 class="section-title" id="page-title">Hybrid PIC equations and units</h1>
       </header>
       <article>
         <h2 id="equations">Hybrid PIC equations</h2>
-        <p>dHybridR advances the ions as relativistic macroparticles and treats the electrons as a massless, charge-neutralizing fluid. We use Gaussian-cgs units throughout (<a href="https://arxiv.org/pdf/2609.28422#page=2">Ostler, Cernetic &amp; Caprioli, §2</a>).</p>
+        <p>dHybridR evolves ions as kinetic, potentially relativistic macroparticles and treats the electrons as a massless, charge-neutralizing fluid. We use Gaussian-cgs units throughout (<a href="https://arxiv.org/pdf/2609.28422#page=2">Ostler, Cernetic &amp; Caprioli, §2</a>).</p>
 
         <h3>Kinetic ions</h3>
         <p>For an ion of mass \(m_s\) and charge \(q_s\), the equations of motion are</p>
@@ -89,8 +98,8 @@
         <div class="model-equation" id="eq-moments">
           \[ \begin{aligned}
              M_n[f_s] &\equiv q_s\int_{\mathbb R^3}\mathbf v(\mathbf p)^{\otimes n}f_s\,\mathrm d^3p,\\[4pt]
-             \rho_s &=M_0[f_s]=q_s\int f_s\,\mathrm d^3p=q_s n_s,\\
-             \mathbf J_s &=M_1[f_s]=q_s\int\mathbf v f_s\,\mathrm d^3p=q_s n_s\mathbf u_s.
+             \rho_s &=M_0[f_s]=q_s\int f_s\,\mathrm d^3p\allowbreak =q_s n_s,\\
+             \mathbf J_s &=M_1[f_s]=q_s\int\mathbf v f_s\,\mathrm d^3p\allowbreak =q_s n_s\mathbf u_s.
              \end{aligned} \]
         </div>
         <p>Here \(\mathbf v^{\otimes n}\) is the \(n\)-fold tensor product of the velocity, with \(\mathbf v^{\otimes 0}=1\). The species number density and bulk velocity are \(n_s\) and \(\mathbf u_s\).</p>
@@ -98,7 +107,7 @@
         <h3>Electron fluid</h3>
         <p>The nonrelativistic electron distribution \(f_e(\mathbf x,\mathbf v,t)\) obeys the Vlasov equation,</p>
         <div class="model-equation" id="eq-electron-vlasov">
-          \[ \frac{\partial f_e}{\partial t}+\mathbf v\cdot\nabla_{\!x}f_e
+          \[ \frac{\partial f_e}{\partial t}+\mathbf v\cdot\nabla_{\!x}f_e\allowbreak
              -\frac{e}{m_e}\left(\mathbf E+\frac{\mathbf v}{c}\times\mathbf B\right)
              \cdot\nabla_{\!v}f_e=0. \]
         </div>
@@ -106,7 +115,7 @@
         <div class="model-equation" id="eq-electron-fluid">
           \[ \begin{gathered}
              \frac{\partial n_e}{\partial t}+\nabla\cdot(n_e\mathbf u_e)=0,\\
-             m_e n_e\frac{\mathrm D\mathbf u_e}{\mathrm Dt}
+             m_e n_e\frac{\mathrm D\mathbf u_e}{\mathrm Dt}\allowbreak
              =-e n_e\left(\mathbf E+\frac{\mathbf u_e}{c}\times\mathbf B\right)
              -\nabla\cdot\mathsf P_e,
              \end{gathered} \]
@@ -117,12 +126,12 @@
         </div>
         <p>Summing over the kinetic species \(s\in\mathcal K\), we obtain the electron density from quasineutrality,</p>
         <div class="model-equation" id="eq-neutrality">
-          \[ e n_e=\rho_{\mathcal K}\equiv\sum_{s\in\mathcal K}q_s n_s,
+          \[ e n_e=\rho_{\mathcal K}\equiv\sum_{s\in\mathcal K}q_s n_s,\allowbreak
              \qquad \mathbf J_{\mathcal K}\equiv\sum_{s\in\mathcal K}\mathbf J_s. \]
         </div>
         <p>Writing \(\mathbf u_{\mathcal K}\equiv\mathbf J_{\mathcal K}/\rho_{\mathcal K}\) for the charge-weighted ion bulk velocity, we obtain the electron velocity from the total current,</p>
         <div class="model-equation" id="eq-electron-velocity">
-          \[ \mathbf J=\mathbf J_{\mathcal K}-e n_e\mathbf u_e
+          \[ \mathbf J=\mathbf J_{\mathcal K}-e n_e\mathbf u_e\allowbreak
              \quad\Longrightarrow\quad \mathbf u_e=\mathbf u_{\mathcal K}-\frac{\mathbf J}{\rho_{\mathcal K}}. \]
         </div>
 
@@ -141,7 +150,7 @@
         <div class="model-equation" id="eq-eos">
           \[ \begin{aligned}
              \text{Adiabatic}\quad & P_e=K_e n_e^{\gamma_e},\\[5pt]
-             \text{Evolved}\quad & \frac{\mathrm D P_e}{\mathrm Dt}+\gamma_e P_e\nabla\cdot\mathbf u_e
+             \text{Evolved}\quad & \frac{\mathrm D P_e}{\mathrm Dt}+\gamma_e P_e\nabla\cdot\mathbf u_e\allowbreak
                  =(\gamma_e-1)\kappa_e\nabla^2 T_e,
              \end{aligned} \]
         </div>
@@ -167,7 +176,7 @@
         </div>
         <p>For example, <a href="#eq-kinematics">Eq. (1)</a> gives \(v_0\equiv x_0/t_0\), and the <a href="#ion-momentum">definition of momentum</a> gives \(p_0\equiv m_0v_0\). With this momentum scale, setting the coefficient of \(\tilde q_s\tilde{\mathbf v}\times\tilde{\mathbf B}\) in <a href="#eq-force">Eq. (2)</a> to one gives</p>
         <div class="model-equation">
-          \[ \frac{q_0v_0B_0t_0}{cp_0}=\frac{q_0B_0t_0}{m_0c}=1
+          \[ \frac{q_0v_0B_0t_0}{cp_0}=\frac{q_0B_0t_0}{m_0c}=1\allowbreak
              \quad\Longrightarrow\quad t_0\equiv\frac{m_0c}{q_0 B_0}=\frac{m_pc}{eB_0}. \]
         </div>
         <p>Thus \(t_0\) is the inverse of the proton cyclotron frequency \(\Omega_i\equiv eB_0/(m_pc)\) in the reference field. Applying the same procedure, we obtain the scales in the following table.</p>
@@ -254,7 +263,7 @@
             <dt><a href="#eq-force">Lorentz force</a></dt>
             <dd>
               \[ \frac{\mathrm d\tilde{\mathbf w}}{\mathrm d\tilde t}
-                 =\frac{\tilde q_s}{\tilde m_s}\left(\tilde{\mathbf E}+\tilde{\mathbf v}\times\tilde{\mathbf B}\right),
+                 =\frac{\tilde q_s}{\tilde m_s}\left(\tilde{\mathbf E}+\tilde{\mathbf v}\times\tilde{\mathbf B}\right),\allowbreak
                  \qquad \tilde{\mathbf w}=\frac{\tilde{\mathbf p}}{\tilde m_s}=\gamma\tilde{\mathbf v}. \]
             </dd>
           </div>

@@ -21,33 +21,13 @@ const dhybridrSnapshot = (() => {
         (_, url) => 'url("' + new URL(url, sheet.href).href + '")') : css;
       head.append(style);
     }
-    copy.querySelectorAll('script, noscript, iframe').forEach(node => node.remove());
+    copy.querySelectorAll('script, noscript, iframe, .plate video').forEach(node => node.remove());
     const controls = copy.querySelectorAll('input, option');
     document.querySelectorAll('input, option').forEach((control, i) => {
       if (control.tagName === 'INPUT') controls[i].toggleAttribute('checked', control.checked);
       else controls[i].toggleAttribute('selected', control.selected);
     });
 
-    const videos = copy.querySelectorAll('.plate video');
-    copy.querySelector('.plate')?.classList.remove('has-frame');
-    document.querySelectorAll('.plate video').forEach((film, i) => {
-      const style = getComputedStyle(film);
-      if (!film.parentElement.classList.contains('has-frame') || !Number(style.opacity) ||
-          film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !film.videoWidth) {
-        videos[i].remove();
-        return;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.min(film.videoWidth, innerWidth * devicePixelRatio);
-      canvas.height = Math.round(canvas.width * film.videoHeight / film.videoWidth);
-      canvas.getContext('2d').drawImage(film, 0, 0, canvas.width, canvas.height);
-      const image = document.createElement('img');
-      image.alt = '';
-      image.src = canvas.toDataURL('image/jpeg', .9);
-      image.style.opacity = style.opacity;
-      image.style.zIndex = String(3 + (parseInt(style.zIndex, 10) || 0));
-      videos[i].replaceWith(image);
-    });
     return { html: copy.outerHTML, scroll: scrollPorts(document).map(el => [el.scrollLeft, el.scrollTop]) };
   }
 
@@ -92,7 +72,7 @@ const dhybridrSnapshot = (() => {
     return { doc, show: () => frame.style.removeProperty('opacity'), fade, remove };
   }
 
-  async function prepare() {
+  function prepare() {
     const view = create(capture(), true);
     const visible = Array.from(view.doc.images).filter(image => {
       const box = image.getBoundingClientRect();
@@ -104,12 +84,9 @@ const dhybridrSnapshot = (() => {
       return image.decode();
     });
     resources.push(view.doc.fonts.ready);
-    const painted = Promise.allSettled(resources).then(() =>
-      new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    // The inline artwork previews also cover a slow or unavailable full-size resource.
-    let timer;
-    await Promise.race([painted, new Promise(resolve => { timer = setTimeout(resolve, 400); })]);
-    clearTimeout(timer);
+    view.ready = false;
+    Promise.allSettled(resources).then(() =>
+      requestAnimationFrame(() => requestAnimationFrame(() => { view.ready = true; })));
     return view;
   }
 
@@ -151,13 +128,10 @@ const dhybridrSnapshot = (() => {
     }
     if (destination(location.href) !== location.href.split('#')[0]) return;
 
-    let overlay, queuedLink, target;
+    let overlay, target;
     function finish() {
       overlay?.remove();
       overlay = null;
-      const link = queuedLink;
-      queuedLink = null;
-      if (link?.isConnected) link.click();
     }
     addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -165,24 +139,19 @@ const dhybridrSnapshot = (() => {
       if (!link || link.hasAttribute('download')) return;
       const context = link.getAttribute('target') ?? document.querySelector('base[target]')?.target;
       if (context && context.toLowerCase() !== '_self') return;
+      finish();
       target = null;
-      queuedLink = null;
       const url = new URL(link.href);
       if (url.protocol !== 'file:' || url.host !== directory.host || !url.pathname.startsWith(directory.pathname) ||
           !/\.html?$/i.test(url.pathname) || destination(url) === location.href.split('#')[0]) return;
       target = destination(url);
-      if (overlay) {
-        event.preventDefault();
-        queuedLink = link;
-      }
     });
-    addEventListener('popstate', () => { queuedLink = null; target = null; });
+    addEventListener('popstate', () => { finish(); target = null; });
     addEventListener('pagehide', () => {
-      queuedLink = null;
       finish();
       try {
         localStorage.removeItem(key);
-        if (motion.matches && document.body) localStorage.setItem(key, JSON.stringify({
+        if (motion.matches && document.body && !document.querySelector('.plate.has-frame')) localStorage.setItem(key, JSON.stringify({
           ...capture(), url: location.href.split('#')[0], target, time: Date.now(), width: innerWidth, height: innerHeight
         }));
       } catch { /* Private or full storage still permits ordinary file navigation. */ }

@@ -1,6 +1,7 @@
 (() => {
   const script = document.currentScript;
-  if (script.hasAttribute('data-page') || script.hasAttribute('data-stage')) {
+  const preRendered = script.hasAttribute('data-page') || script.hasAttribute('data-stage');
+  if (preRendered) {
     // Static equations only need sizing, including after an in-site navigation.
     dhybridrPage.mount(signal => fitMath(document.body, signal));
     return;
@@ -53,10 +54,12 @@
 
   function fitMath(content, signal) {
     const groups = new Map();
-    for (const formula of content.querySelectorAll('.katex-display, .katex, math')) {
+    const formulas = preRendered ? '.math-frame:not(.wrapped-math) > :first-child' : '.katex-display, .katex, math';
+    for (const formula of content.querySelectorAll(formulas)) {
       // Size the entire visual formula. The nested MathML is for screen readers.
       if (formula.parentElement.closest('.katex-display, .katex')) continue;
       let frame = formula.parentElement;
+      if (frame.classList.contains('wrapped-math')) continue;
       if (!frame.classList.contains('math-frame')) {
         frame = document.createElement('span');
         frame.className = 'math-frame';
@@ -72,8 +75,12 @@
         row.append(frame);
         column = row;
       }
-      while (['inline', 'contents'].includes(getComputedStyle(column).display)) {
-        column = column.parentElement;
+      // Generated frames already sit in a paragraph, table cell or equation row.
+      // Only custom inline markup needs a style lookup to find its width.
+      if (!preRendered || !column.matches('p, td, th, .equation-row')) {
+        while (['inline', 'contents'].includes(getComputedStyle(column).display)) {
+          column = column.parentElement;
+        }
       }
       if (!groups.has(column)) groups.set(column, []);
       groups.get(column).push(frame);
@@ -81,8 +88,19 @@
 
     function fit(column, width) {
       if (width <= 4) return;
-      for (const frame of groups.get(column)) {
+      for (let frame of groups.get(column)) {
         frame.classList.remove('fit');
+        const wrapped = frame.nextElementSibling;
+        if (wrapped?.classList.contains('wrapped-math')) {
+          frame.hidden = false;
+          const needsBreak = frame.firstElementChild.getBoundingClientRect().width > width;
+          frame.hidden = needsBreak;
+          wrapped.hidden = !needsBreak;
+          if (needsBreak) {
+            frame = wrapped;
+            frame.classList.remove('fit');
+          }
+        }
         const formula = frame.firstElementChild;
         if (formula.getBoundingClientRect().width <= width) continue;
 
@@ -98,7 +116,15 @@
     }
 
     const widths = new Map();
+    const initialFonts = new Set();
     const observer = new ResizeObserver(entries => {
+      // loadingdone can arrive after the browser already laid out every column
+      // with those fonts. A second full measure would reproduce the first one.
+      if (!widths.size) {
+        for (const font of document.fonts) {
+          if (font.status === 'loaded') initialFonts.add(font);
+        }
+      }
       for (const { target, contentRect } of entries) {
         if (widths.get(target) === contentRect.width) continue;
         widths.set(target, contentRect.width);
@@ -107,7 +133,8 @@
     });
     signal?.addEventListener('abort', () => observer.disconnect(), { once: true });
     for (const column of groups.keys()) observer.observe(column);
-    document.fonts.addEventListener('loadingdone', () => {
+    document.fonts.addEventListener('loadingdone', event => {
+      if (event.fontfaces.every(font => initialFonts.has(font))) return;
       for (const [column, width] of widths) fit(column, width);
     }, { signal });
   }

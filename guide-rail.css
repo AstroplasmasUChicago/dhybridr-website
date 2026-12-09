@@ -106,5 +106,4 @@
   [data-guide-design="rail"] .section-menu[open] ~ :is(.machines, .build-target) { grid-row: 4 }
   [data-guide-design="rail"] .section-menu:not([open]) { height: 0; margin-top: -.5rem }
   [data-guide-design="rail"] .section-page .reader { flex: 1; min-height: 0 }
-  [data-guide-design="rail"] .reader [id] { scroll-margin-top: calc(var(--guide-header-height, 10rem) + .5rem) }
 }

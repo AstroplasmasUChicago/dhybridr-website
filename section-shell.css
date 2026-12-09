@@ -94,7 +94,9 @@
   .section-heading { min-height: clamp(7rem, 18vh, 9rem) }
   .section-menu nav.toc { margin-top: .75rem }
   .section-page .intro nav.breadcrumb { margin-top: 1rem }
-  .reader [id] { scroll-margin-top: 5.5rem }
+  .reader :is([id], a[href], button, input, select, summary, [tabindex]) {
+    scroll-margin-top: calc(var(--reader-header-height, 5rem) + .5rem);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -108,7 +110,13 @@
     animation: fade-previous-page var(--page-fade-duration) var(--page-fade-easing) forwards;
   }
   @view-transition { navigation: auto }
-  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
-    animation-duration: var(--page-fade-duration); animation-timing-function: var(--page-fade-easing);
+  /* Only the outgoing page is a snapshot. The destination receives input throughout the fade. */
+  :root { view-transition-name: none }
+  :root.outgoing-page { view-transition-name: root }
+  ::view-transition, ::view-transition-group(root), ::view-transition-image-pair(root),
+  ::view-transition-old(root) { pointer-events: none }
+  ::view-transition-group(root) { animation-duration: var(--page-fade-duration) }
+  ::view-transition-old(root) {
+    animation: fade-previous-page var(--page-fade-duration) var(--page-fade-easing) forwards;
   }
 }

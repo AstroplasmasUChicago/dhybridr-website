@@ -16,7 +16,7 @@ dhybridrPage.mount(function initGuide(signal) {
   const picker = document.querySelector('.machines');
   const targetPicker = document.querySelector('.build-target');
   const select = document.createElement('select');
-  const guideFiles = ['documentation.html', 'install.html', 'first-run.html'];
+  const guideFiles = ['documentation.html', 'install.html', 'first-run.html', 'hybrid-equations.html'];
   const jobLink = document.querySelector('#job-download');
   let downloadUrl;
   signal.addEventListener('abort', () => {
@@ -51,6 +51,25 @@ dhybridrPage.mount(function initGuide(signal) {
   function choose(key, requestedTarget) {
     const targets = machines[key]?.targets || [];
     const target = targets.includes(requestedTarget) ? requestedTarget : targets[0];
+    function updateSelection(url) {
+      if (key) url.searchParams.set('machine', key);
+      else url.searchParams.delete('machine');
+      if (target) url.searchParams.set('target', target);
+      else url.searchParams.delete('target');
+    }
+    const url = new URL(location.href);
+    updateSelection(url);
+    // File previews can restrict history. Guide links still carry the choice.
+    try { dhybridrPage.replaceURL(url); } catch {}
+    for (const link of document.querySelectorAll('a[href]')) {
+      const destination = new URL(link.href);
+      if (destination.origin !== url.origin || !guideFiles.includes(destination.pathname.split('/').pop())) continue;
+      if (link.getAttribute('href').startsWith('#')) continue;
+      updateSelection(destination);
+      link.href = destination.href;
+    }
+    if (!picker) return;
+
     const values = target ? content(key, target) : { launchTitle: 'Launch the example' };
     select.value = key;
     for (const input of picker.querySelectorAll('input')) input.checked = input.value === key;
@@ -83,24 +102,10 @@ dhybridrPage.mount(function initGuide(signal) {
         jobLink.download = jobLink.textContent = values.filename;
       }
     }
-    function updateSelection(url) {
-      if (key) url.searchParams.set('machine', key);
-      else url.searchParams.delete('machine');
-      if (target) url.searchParams.set('target', target);
-      else url.searchParams.delete('target');
-    }
-    const url = new URL(location.href);
-    updateSelection(url);
-    // File previews can restrict history. Guide links still carry the choice.
-    try { dhybridrPage.replaceURL(url); } catch {}
-    for (const link of document.querySelectorAll('a[href]')) {
-      const destination = new URL(link.href);
-      if (destination.origin !== url.origin || !guideFiles.includes(destination.pathname.split('/').pop())) continue;
-      if (link.getAttribute('href').startsWith('#')) continue;
-      updateSelection(destination);
-      link.href = destination.href;
-    }
   }
+
+  // The equations guide carries the selection in its breadcrumb without rendering a picker.
+  if (!picker) { restore(); return; }
 
   select.setAttribute('aria-labelledby', 'machine-label');
   picker.append(select);
@@ -126,14 +131,16 @@ dhybridrPage.mount(function initGuide(signal) {
   }
   for (const target of ['cpu', 'gpu']) addChoice(targetPicker, 'target', target, target.toUpperCase());
   picker.hidden = false;
-  picker.addEventListener('change', event => choose(event.target.value), { signal });
+  picker.addEventListener('change', event => {
+    choose(event.target.value, targetPicker.querySelector('input:checked')?.value);
+  }, { signal });
   targetPicker.addEventListener('change', event => choose(select.value, event.target.value), { signal });
 
   function restore() {
     const query = new URLSearchParams(location.search);
     const requested = query.get('machine');
     const machine = location.hash === '#local' && !requested ? 'local' : requested;
-    const key = Object.hasOwn(machines, machine) ? machine : (picker.dataset.defaultMachine || '');
+    const key = Object.hasOwn(machines, machine) ? machine : (picker?.dataset.defaultMachine || '');
     choose(key, query.get('target'));
   }
   restore();

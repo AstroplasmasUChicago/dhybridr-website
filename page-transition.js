@@ -20,9 +20,25 @@ const dhybridrPage = (() => {
       if (script.isConnected && !script.hasAttribute('data-stage')) activate(script.src);
     }
   };
-  // Full document navigation already crossfades in browsers with native MPA support.
-  if (!['http:', 'https:'].includes(location.protocol) ||
-      ('CSSViewTransitionRule' in window && window === window.top)) return api;
+  if ('CSSViewTransitionRule' in window && window === window.top) {
+    let incoming;
+    addEventListener('pageswap', event => {
+      document.documentElement.classList.toggle('outgoing-page', Boolean(event.viewTransition));
+    });
+    addEventListener('pagereveal', event => {
+      // A back/forward cache restore can retain the outgoing class from pageswap.
+      document.documentElement.classList.remove('outgoing-page');
+      incoming = event.viewTransition;
+    });
+    const finish = () => incoming?.skipTransition();
+    addEventListener('pointerdown', finish, { capture: true });
+    addEventListener('keydown', finish, { capture: true });
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
+      if (event.matches) finish();
+    });
+    return api;
+  }
+  if (!['http:', 'https:'].includes(location.protocol)) return api;
 
   const router = new URL(document.currentScript.src);
   const directory = new URL('.', router);
@@ -116,6 +132,17 @@ const dhybridrPage = (() => {
       return src.origin === router.origin && src.pathname === router.pathname;
     });
     if (!sharesRouter) throw new Error('Standalone document');
+    // A fetched document has no preload scanner. Start its font and stylesheet
+    // requests before installing the new body, just as a full navigation would.
+    const preloads = new Set(Array.from(document.head.querySelectorAll('link[rel="preload"]'), link => link.href));
+    for (const hint of doc.head.querySelectorAll('link[rel="preload"][as="font"], link[rel="preload"][as="style"]')) {
+      const href = new URL(hint.getAttribute('href'), base).href;
+      if (preloads.has(href)) continue;
+      const link = document.importNode(hint, true);
+      link.href = href;
+      document.head.append(link);
+      preloads.add(href);
+    }
     const [styles, scripts] = await Promise.all([
       Promise.all(Array.from(doc.querySelectorAll('link[rel="stylesheet"]'), async node =>
         [await loadAsset(node, base), node.media])),
@@ -189,19 +216,22 @@ const dhybridrPage = (() => {
     // Keep the outgoing body at its own scroll position until the incoming view is installed.
     history.scrollRestoration = 'manual';
     pending?.abort();
+    stopFade?.();
     const request = new AbortController();
     pending = request;
     let snapshot;
     let committed = false;
     try {
-      const [page] = await Promise.all([prepare(url, request.signal), parsed, finished]);
-      if (request.signal.aborted) return;
-      const animate = motion.matches && !document.hidden;
-      if (animate && !document.startViewTransition) {
-        snapshot = await dhybridrSnapshot.prepare();
-        if (request.signal.aborted) { snapshot.remove(); return; }
-        if (document.hidden || !motion.matches) { snapshot.remove(); snapshot = null; }
+      const destination = prepare(url, request.signal);
+      // On older browsers prepare the still in parallel, without delaying the destination.
+      if (!document.startViewTransition && motion.matches && !document.hidden && document.body &&
+          !document.querySelector('.plate.has-frame')) {
+        try { snapshot = dhybridrSnapshot.prepare(); } catch { /* The live page can open without a snapshot. */ }
       }
+      const [page] = await Promise.all([destination, parsed, finished]);
+      if (request.signal.aborted) { snapshot?.remove(); return; }
+      const animate = motion.matches && !document.hidden;
+      if (snapshot && !(animate && snapshot.ready)) { snapshot.remove(); snapshot = null; }
       if (!traversing) remember();
       const swap = () => {
         if (request.signal.aborted) return;
@@ -209,7 +239,11 @@ const dhybridrPage = (() => {
         install(page, traversing, id);
       };
       if (animate && document.startViewTransition) {
-        const transition = document.startViewTransition(swap);
+        document.documentElement.classList.add('outgoing-page');
+        const transition = document.startViewTransition(() => {
+          document.documentElement.classList.remove('outgoing-page');
+          swap();
+        });
         stopFade = () => transition.skipTransition();
         finished = transition.finished.catch(() => {});
         await transition.updateCallbackDone;
@@ -251,7 +285,10 @@ const dhybridrPage = (() => {
     navigate(canonical(url));
   });
 
+  addEventListener('pointerdown', () => stopFade?.(), { capture: true });
+  addEventListener('keydown', () => stopFade?.(), { capture: true });
   addEventListener('popstate', () => {
+    stopFade?.();
     const id = history.state?.dhybridrEntry;
     if (id != null) remember();
     if (location.pathname + location.search === displayed) {

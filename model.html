@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fcfcfa">
   <title>Documentation · dHybridR</title>
-  <link rel="stylesheet" href="links.css">
+  <link rel="stylesheet" href="links.css?v=2">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="layout.css">
-  <link rel="stylesheet" href="section-shell.css?v=4">
-  <script src="page-snapshot.js?v=5"></script>
-  <script src="page-transition.js?v=4"></script>
+  <link rel="stylesheet" href="section-shell.css?v=5">
+  <script src="page-snapshot.js?v=6"></script>
+  <script src="page-transition.js?v=6"></script>
   <link rel="stylesheet" href="assets/math/math.css?v=5">
   <script data-page defer src="math.js?v=5"></script>
-  <script data-page defer blocking="render" src="section-menu.js?v=4"></script>
+  <script data-page defer blocking="render" src="section-menu.js?v=5"></script>
 </head>
 <body class="section-page">
   <a class="skip" href="#model">Skip to the model</a>
@@ -43,9 +43,9 @@
     <figure class="model-equation" aria-label="Relativistic ion equation of motion"><div data-tex="\frac{\mathrm{d}\mathbf{p}}{\mathrm{d}t}=q\!\left(\mathbf{E}+\frac{\mathbf{v}\times\mathbf{B}}{c}\right)"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><mi mathvariant="bold">p</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>q</mi><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mi mathvariant="bold">E</mi><mo>+</mo><mfrac><mrow><mi mathvariant="bold">v</mi><mo>×</mo><mi mathvariant="bold">B</mi></mrow><mi>c</mi></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\frac{\mathrm{d}\mathbf{p}}{\mathrm{d}t}=q\!\left(\mathbf{E}+\frac{\mathbf{v}\times\mathbf{B}}{c}\right)</annotation></semantics></math></span></div></figure>
     <p>Here <span data-tex="\mathbf{E}"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">E</mi></mrow><annotation encoding="application/x-tex">\mathbf{E}</annotation></semantics></math></span> and <span data-tex="\mathbf{B}"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">B</mi></mrow><annotation encoding="application/x-tex">\mathbf{B}</annotation></semantics></math></span> are the local fields and <span data-tex="c"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span> is the speed of light.</p>
     <h2 id="density">The shear layer</h2>
-    <p>The film follows the proton density along the upper of two oppositely directed shear layers. Brighter bands mark denser plasma.</p>
+    <p>The standalone film follows the proton density along the upper of two oppositely directed shear layers. Brighter bands mark denser plasma.</p>
     <figure class="figure"><img width="1064" height="298" loading="lazy" src="assets/model/ion-density-timeline.jpg" alt="Four snapshots of the full simulation box. Bright, curved ridges develop along the upper shear layer.">
-    <figcaption>The full 200 × 200 <i>d</i><sub>i</sub> domain at four simulation times. The homepage film uses density output from <i>tΩ</i><sub>ci</sub> = 220–415. Its final five seconds dissolve into the opening to form a one-minute loop. <a id="standalone-film" href="assets/model/ion-density.mp4">Watch the film on its own</a>.</figcaption></figure>
+    <figcaption>The full 200 × 200 <i>d</i><sub>i</sub> domain at four simulation times. <a id="standalone-film" href="assets/model/ion-density.mp4">Watch the 65-second shear-flow film</a> for density output from <i>tΩ</i><sub>ci</sub> = 220–415. The homepage opens with shear flow, followed by driven turbulence and the Bell instability.</figcaption></figure>
     <footer class="references"><a href="https://doi.org/10.3847/1538-4357/ab58c8">dHybridR methods paper</a><a href="https://dhybridrpy.readthedocs.io/en/latest/">Analyze output with dhybridrpy</a><a href="index.html">Back to the film</a></footer>
   </article>
 </main>
