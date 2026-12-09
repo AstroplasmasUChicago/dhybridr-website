@@ -28,19 +28,26 @@ const dhybridrSnapshot = (() => {
       else controls[i].toggleAttribute('selected', control.selected);
     });
 
-    const film = document.querySelector('.plate.has-frame video');
-    const video = copy.querySelector('video');
-    video?.parentElement.classList.remove('has-frame');
-    if (film?.videoWidth) {
+    const videos = copy.querySelectorAll('.plate video');
+    copy.querySelector('.plate')?.classList.remove('has-frame');
+    document.querySelectorAll('.plate video').forEach((film, i) => {
+      const style = getComputedStyle(film);
+      if (!film.parentElement.classList.contains('has-frame') || !Number(style.opacity) ||
+          film.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !film.videoWidth) {
+        videos[i].remove();
+        return;
+      }
       const canvas = document.createElement('canvas');
       canvas.width = Math.min(film.videoWidth, innerWidth * devicePixelRatio);
       canvas.height = Math.round(canvas.width * film.videoHeight / film.videoWidth);
       canvas.getContext('2d').drawImage(film, 0, 0, canvas.width, canvas.height);
       const image = document.createElement('img');
+      image.alt = '';
       image.src = canvas.toDataURL('image/jpeg', .9);
-      image.style.zIndex = '1'; // Keep the poster underneath until the frame decodes.
-      video.replaceWith(image);
-    } else video?.remove();
+      image.style.opacity = style.opacity;
+      image.style.zIndex = String(3 + (parseInt(style.zIndex, 10) || 0));
+      videos[i].replaceWith(image);
+    });
     return { html: copy.outerHTML, scroll: scrollPorts(document).map(el => [el.scrollLeft, el.scrollTop]) };
   }
 

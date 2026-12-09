@@ -1,7 +1,6 @@
 .machines, .build-target { min-width: 0; margin: 0; padding: 0; border: 0 }
 .machines legend, .build-target legend { padding: 0 }
-.guide-list a { display: grid }
-.guide-list strong { font-weight: 500; letter-spacing: -.035em }
+.guide-list a { display: flex; align-items: center }
 .guide :is(p, footer) a { text-decoration: underline; text-underline-offset: .16em }
 .guide h2 { font-size: clamp(1.45rem, 2.2vw, 1.7rem); margin-top: 2.1rem }
 .guide p { margin-top: .6rem }
@@ -19,15 +18,9 @@
 .copy-feedback {
   position: absolute; bottom: 100%; right: .35rem; z-index: 1;
   max-width: calc(100% - .7rem); white-space: normal; user-select: none;
-  color: var(--ink); background: var(--paper); font: .8rem/1.4 "Inter Site", sans-serif;
+  color: var(--ink); background: var(--paper); font: .8rem/1.4 "dHybridR Site Sans", sans-serif;
 }
 .copy-feedback:not(:empty) { padding: .18rem .5rem; border-radius: .2rem }
-.guide :is(pre, code, samp) { font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace }
-.guide :is(p, summary) :is(code, samp) {
-  font-size: .9rem; overflow-wrap: anywhere;
-  padding: .08em .28em; border-radius: .22em; background: rgb(36 43 51 / 9%);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
 .guide details {
   margin: .75rem 0 1rem; border: 1px solid #bfc5c2; border-radius: .35rem;
   background: rgb(255 255 255 / 38%);

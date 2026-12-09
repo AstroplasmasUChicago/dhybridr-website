@@ -4,13 +4,13 @@ This repository contains the static website for dHybridR, a relativistic hybrid 
 
 ## Run locally
 
-From the repository root, start a local server and open [the homepage](http://localhost:8000/).
+From the repository root, start the preview with Go and open [the homepage](http://localhost:8000/). On Midway, run `module load go/1.21` first. The preview supports seeking within the movies. To use a different port, append `-port 8001` to the command.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+go run tools/preview.go
 ```
 
-The HTML, CSS, JavaScript, and media are served directly. The site uses bundled Inter Regular and Medium. The homepage uses the posters, video segments, and fallback movies in `assets/home-film/`.
+The HTML, CSS, JavaScript, and media are served directly. The site uses bundled Inter Regular and Medium. The homepage opens on a shear-flow poster from `assets/home-film/`, then cycles through three 45-second movies showing shear flow, driven turbulence, and the Bell instability. Each movie gets a random palette from the desktop or compact versions in `assets/home-film/playlist/`.
 
 ## Add a page
 
@@ -19,13 +19,10 @@ Pages that use the shared site head automatically get the crossfade, including n
 ## Edit the guides
 
 - `documentation.html`, `install.html`, and `first-run.html` contain the guide text.
+- Edit the equations and units guide in `tools/hybrid-equations.html.in`. Write raw LaTeX inside `\(...\)` or `\[...\]`, then run `node tools/render-equations.mjs` to regenerate `hybrid-equations.html` with the bundled KaTeX.
 - `guides.js` maps machine and build target selections to recipes. `cluster-guides.js` generates the matching batch scripts.
 - `downloads/` contains the Midway2 compatibility patch. Bundled font and math-renderer license notices are in `assets/inter/` and `assets/math/`.
 
-## Create the private GitHub repository
+## Publish with GitHub Pages
 
-With the GitHub CLI signed in, replace `OWNER` with the intended GitHub account or organization and run this once from the repository root. It creates a private repository, adds the `origin` remote, and pushes the local commit. [GitHub CLI reference](https://cli.github.com/manual/gh_repo_create)
-
-```sh
-gh repo create OWNER/dhybridr-website --private --source=. --remote=origin --push
-```
+In the repository’s [Pages settings](https://github.com/AstroplasmasUChicago/dhybridr-website/settings/pages), select **Deploy from a branch**, choose `main` and `/(root)`, and save. GitHub Pages serves the static files directly and publishes subsequent pushes to `main`. Use **Visit site** in the same settings to open the deployment.

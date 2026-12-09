@@ -51,9 +51,18 @@ dhybridrPage.mount(signal => {
       if (top > anchorPosition && headingTop > readingTop) return;
       anchorPosition = undefined;
     }
+    let readingLine = readingTop;
+    if (top > 0 && maxScroll > 0) {
+      // In the last screenful, let the marker reach headings that can't scroll to the top.
+      const remaining = Math.max(0, maxScroll - Math.ceil(top));
+      const endProgress = Math.max(0, 1 - remaining / Math.min(maxScroll, port.clientHeight));
+      const lastHeading = sections[sections.length - 1].heading;
+      const lastTopAtEnd = lastHeading.getBoundingClientRect().top - remaining;
+      readingLine += endProgress * Math.max(0, lastTopAtEnd - readingTop);
+    }
     let active = sections[0];
     for (const section of sections) {
-      if (section.heading.getBoundingClientRect().top > readingTop) break;
+      if (section.heading.getBoundingClientRect().top > readingLine) break;
       active = section;
     }
     highlight(active.link);

@@ -1,20 +1,25 @@
 (() => {
   const script = document.currentScript;
+  if (script.hasAttribute('data-page') || script.hasAttribute('data-stage')) {
+    // Static equations only need sizing, including after an in-site navigation.
+    dhybridrPage.mount(signal => fitMath(document.body, signal));
+    return;
+  }
   const signal = script.pageSignal;
   if (signal?.aborted) return;
   const content = document.body;
   const delimited = script.hasAttribute('data-delimited');
   const equations = Array.from(content.querySelectorAll('[data-tex]')).filter(element => {
     const saved = element.querySelector('math annotation[encoding="application/x-tex"]');
-    return !saved || saved.textContent !== element.dataset.tex;
+    return !element.querySelector('.katex-html') || saved?.textContent !== element.dataset.tex;
   });
   if (!delimited && !equations.length) {
-    fitMath(content.querySelectorAll('math'));
+    fitMath(content, signal);
     return;
   }
 
   function render() {
-    const options = { output: 'mathml', throwOnError: false };
+    const options = { output: 'htmlAndMathml', throwOnError: false };
     for (const equation of equations) {
       katex.render(equation.dataset.tex, equation, {
         ...options, displayMode: equation.tagName !== 'SPAN'
@@ -33,7 +38,7 @@
         ]
       });
     }
-    fitMath(content.querySelectorAll('math'));
+    fitMath(content, signal);
   }
 
   if (window.katex && window.renderMathInElement) {
@@ -46,19 +51,27 @@
     document.head.append(engine);
   }
 
-  function fitMath(formulas) {
-    if (!formulas.length) return;
+  function fitMath(content, signal) {
     const groups = new Map();
-    for (const formula of formulas) {
+    for (const formula of content.querySelectorAll('.katex-display, .katex, math')) {
+      // Size the entire visual formula. The nested MathML is for screen readers.
+      if (formula.parentElement.closest('.katex-display, .katex')) continue;
       let frame = formula.parentElement;
       if (!frame.classList.contains('math-frame')) {
         frame = document.createElement('span');
         frame.className = 'math-frame';
-        if (formula.getAttribute('display') === 'block') frame.classList.add('display-math');
+        if (formula.matches('.katex-display, math[display="block"]')) frame.classList.add('display-math');
         formula.replaceWith(frame);
         frame.append(formula);
       }
       let column = frame.parentElement;
+      if (frame.classList.contains('display-math') && !column.classList.contains('equation-row')) {
+        const row = document.createElement('span');
+        row.className = 'equation-row';
+        frame.replaceWith(row);
+        row.append(frame);
+        column = row;
+      }
       while (['inline', 'contents'].includes(getComputedStyle(column).display)) {
         column = column.parentElement;
       }
@@ -73,7 +86,7 @@
         const formula = frame.firstElementChild;
         if (formula.getBoundingClientRect().width <= width) continue;
 
-        // Measure in the fitted context: positioning can change inline MathML metrics.
+        // Measure in the fitted context, where the equation occupies one line.
         frame.style.setProperty('--math-width', width + 'px');
         frame.style.setProperty('--math-scale', 1);
         frame.classList.add('fit');

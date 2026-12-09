@@ -1,0 +1,322 @@
+<!doctype html>
+<!-- Edit tools/hybrid-equations.html.in and run node tools/render-equations.mjs. -->
+<html lang="en" class="split" data-layout="edge">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hybrid PIC equations and units · dHybridR</title>
+  <link rel="preload" as="style" href="assets/math/katex-0.16.47.min.css">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/math/fonts/KaTeX_Main-Regular.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/math/fonts/KaTeX_Math-Italic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/math/fonts/KaTeX_Main-Bold.woff2">
+  <link rel="stylesheet" href="links.css">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="section-shell.css?v=4">
+  <script src="page-snapshot.js?v=5"></script>
+  <script src="page-transition.js?v=4"></script>
+  <link rel="stylesheet" href="assets/math/math.css?v=5">
+  <style>
+    #hybrid-equations article { max-width: 72ch }
+    #hybrid-equations .equation-row { margin-inline-end: .375rem }
+    #hybrid-equations .equation-row::after { font-family: KaTeX_Main, serif }
+    #hybrid-equations .katex-mathml math { font-family: math }
+    #hybrid-equations .display-math:not(.fit) {
+      display: block; overflow-x: auto; overflow-y: hidden;
+      /* Give tall glyphs room inside the scroll area without changing equation spacing. */
+      padding-block: .5em; margin-block: -.5em;
+    }
+    #hybrid-equations h3 { margin-top: 1.6rem; font-size: 1.1rem; font-weight: 500 }
+    #hybrid-equations .model-equation { margin-block: 1.1rem; padding-block: .35rem }
+    #hybrid-equations .model-equation:target { background: #e7eaf2 }
+    #hybrid-equations article a[href^="#"] { text-decoration: underline; text-underline-offset: .15em }
+    #hybrid-equations .table-scroll { overflow-x: auto; margin-block: 1.25rem 1.5rem }
+    #hybrid-equations table { width: 100%; border-collapse: collapse; font-size: .95rem; text-align: left }
+    #hybrid-equations :is(td, th) { padding: .55rem .65rem; vertical-align: top; border-bottom: 1px solid #d5d8df }
+    #hybrid-equations thead th { font-weight: 500; border-block: 1px solid #969ba5 }
+    #hybrid-equations tbody th { font-weight: 400 }
+    #hybrid-equations :is(td, th):first-child { padding-inline-start: 0 }
+    #hybrid-equations :is(td, th):last-child { padding-inline-end: 0 }
+    .code-equation-list { margin-block: .6rem 1.5rem }
+    .code-equation-list > div {
+      display: flex; flex-wrap: wrap; column-gap: 1rem; align-items: baseline;
+      padding-block: .65rem; border-top: 1px solid #d5d8df;
+    }
+    .code-equation-list dt { flex: 1 1 10rem; font-weight: 500 }
+    .code-equation-list dd { flex: 4 1 25rem; margin: 0; min-width: 0 }
+    .code-equation-list p { margin-top: .4rem }
+  </style>
+  <script data-page defer src="assets/math/render.js?v=6"></script>
+  <script data-page defer blocking="render" src="section-menu.js?v=4"></script>
+</head>
+<body class="section-page">
+  <a class="skip" href="#equations">Skip to the equations</a>
+  <div class="hero">
+    <header class="intro">
+      <a class="wordmark" href="index.html" aria-label="dHybridR homepage">dHybridR</a>
+      <details class="section-menu" open>
+        <summary>Contents</summary>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="documentation.html">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">Equations and units</span>
+        </nav>
+        <nav class="toc" aria-label="Page sections">
+          <a href="#equations">Hybrid PIC equations</a>
+          <a href="#normalization">Code units</a>
+          <a href="#code-equations">Equations in code units</a>
+        </nav>
+      </details>
+    </header>
+    <main class="reader" id="hybrid-equations" tabindex="0" aria-labelledby="page-title">
+      <header class="section-heading">
+        <img class="section-field" src="assets/section-field/periwinkle.webp" alt="" width="1248" height="702" fetchpriority="high">
+        <h1 class="section-title" id="page-title">Hybrid PIC equations and units</h1>
+      </header>
+      <article>
+        <h2 id="equations">Hybrid PIC equations</h2>
+        <p>dHybridR advances the ions as relativistic macroparticles and treats the electrons as a massless, charge-neutralizing fluid. We use Gaussian-cgs units throughout (<a href="https://arxiv.org/pdf/2609.28422#page=2">Ostler, Cernetic &amp; Caprioli, §2</a>).</p>
+
+        <h3>Kinetic ions</h3>
+        <p>For an ion of mass \(m_s\) and charge \(q_s\), the equations of motion are</p>
+        <div class="model-equation" id="eq-kinematics">
+          \[ \frac{\mathrm d\mathbf x}{\mathrm dt}=\mathbf v, \]
+        </div>
+        <div class="model-equation" id="eq-force">
+          \[ \frac{\mathrm d\mathbf p}{\mathrm dt}
+             =q_s\left(\mathbf E(\mathbf x,t)+\frac{\mathbf v}{c}\times\mathbf B(\mathbf x,t)\right), \]
+        </div>
+        <p id="ion-momentum">where \(\mathbf p=\gamma m_s\mathbf v\) is the ion momentum and \(\gamma=(1-v^2/c^2)^{-1/2}\) is its Lorentz factor.</p>
+        <p>The charge and current densities are the zeroth and first charge-weighted velocity moments of the ion distribution \(f_s(\mathbf x,\mathbf p,t)\),</p>
+        <div class="model-equation" id="eq-moments">
+          \[ \begin{aligned}
+             M_n[f_s] &\equiv q_s\int_{\mathbb R^3}\mathbf v(\mathbf p)^{\otimes n}f_s\,\mathrm d^3p,\\[4pt]
+             \rho_s &=M_0[f_s]=q_s\int f_s\,\mathrm d^3p=q_s n_s,\\
+             \mathbf J_s &=M_1[f_s]=q_s\int\mathbf v f_s\,\mathrm d^3p=q_s n_s\mathbf u_s.
+             \end{aligned} \]
+        </div>
+        <p>Here \(\mathbf v^{\otimes n}\) is the \(n\)-fold tensor product of the velocity, with \(\mathbf v^{\otimes 0}=1\). The species number density and bulk velocity are \(n_s\) and \(\mathbf u_s\).</p>
+
+        <h3>Electron fluid</h3>
+        <p>The nonrelativistic electron distribution \(f_e(\mathbf x,\mathbf v,t)\) obeys the Vlasov equation,</p>
+        <div class="model-equation" id="eq-electron-vlasov">
+          \[ \frac{\partial f_e}{\partial t}+\mathbf v\cdot\nabla_{\!x}f_e
+             -\frac{e}{m_e}\left(\mathbf E+\frac{\mathbf v}{c}\times\mathbf B\right)
+             \cdot\nabla_{\!v}f_e=0. \]
+        </div>
+        <p>Integrating over velocity with weights \(1\) and \(m_e\mathbf v\) gives the electron continuity and momentum equations,</p>
+        <div class="model-equation" id="eq-electron-fluid">
+          \[ \begin{gathered}
+             \frac{\partial n_e}{\partial t}+\nabla\cdot(n_e\mathbf u_e)=0,\\
+             m_e n_e\frac{\mathrm D\mathbf u_e}{\mathrm Dt}
+             =-e n_e\left(\mathbf E+\frac{\mathbf u_e}{c}\times\mathbf B\right)
+             -\nabla\cdot\mathsf P_e,
+             \end{gathered} \]
+        </div>
+        <p>where \(\mathrm D/\mathrm Dt=\partial_t+\mathbf u_e\cdot\nabla\) and the electron pressure tensor is</p>
+        <div class="model-equation" id="eq-pressure-tensor">
+          \[ \mathsf P_e=m_e\int(\mathbf v-\mathbf u_e)(\mathbf v-\mathbf u_e)\,f_e\,\mathrm d^3v. \]
+        </div>
+        <p>Summing over the kinetic species \(s\in\mathcal K\), we obtain the electron density from quasineutrality,</p>
+        <div class="model-equation" id="eq-neutrality">
+          \[ e n_e=\rho_{\mathcal K}\equiv\sum_{s\in\mathcal K}q_s n_s,
+             \qquad \mathbf J_{\mathcal K}\equiv\sum_{s\in\mathcal K}\mathbf J_s. \]
+        </div>
+        <p>Writing \(\mathbf u_{\mathcal K}\equiv\mathbf J_{\mathcal K}/\rho_{\mathcal K}\) for the charge-weighted ion bulk velocity, we obtain the electron velocity from the total current,</p>
+        <div class="model-equation" id="eq-electron-velocity">
+          \[ \mathbf J=\mathbf J_{\mathcal K}-e n_e\mathbf u_e
+             \quad\Longrightarrow\quad \mathbf u_e=\mathbf u_{\mathcal K}-\frac{\mathbf J}{\rho_{\mathcal K}}. \]
+        </div>
+
+        <h3>Electric and magnetic fields</h3>
+        <p>In the limit \(m_e\to0\) with \(\mathsf P_e\) held finite, the electron momentum equation reduces to Ohm’s law,</p>
+        <div class="model-equation" id="eq-ohm">
+          \[ \mathbf E=-\frac{\mathbf u_{\mathcal K}}{c}\times\mathbf B
+             +\frac{\mathbf J\times\mathbf B}{c\rho_{\mathcal K}}
+             -\frac{\nabla\cdot\mathsf P_e}{\rho_{\mathcal K}}. \]
+        </div>
+        <p>For modes with \(|\omega|\ll kc\), we neglect the displacement current in Ampère’s law and obtain</p>
+        <div class="model-equation" id="eq-ampere">
+          \[ \mathbf J=\frac{c}{4\pi}\nabla\times\mathbf B. \]
+        </div>
+        <p id="isotropic-pressure">The scalar electron pressure is \(P_e=\tfrac13\operatorname{tr}\mathsf P_e=n_e k_B T_e\). dHybridR assumes an isotropic pressure tensor, \(\mathsf P_e=P_e\mathsf I\), and can either prescribe \(P_e\) from the density or evolve it with the electron fluid,</p>
+        <div class="model-equation" id="eq-eos">
+          \[ \begin{aligned}
+             \text{Adiabatic}\quad & P_e=K_e n_e^{\gamma_e},\\[5pt]
+             \text{Evolved}\quad & \frac{\mathrm D P_e}{\mathrm Dt}+\gamma_e P_e\nabla\cdot\mathbf u_e
+                 =(\gamma_e-1)\kappa_e\nabla^2 T_e,
+             \end{aligned} \]
+        </div>
+        <p>where the electron heat flux is \(\mathbf q_e=-\kappa_e\nabla T_e\) and \(\gamma_e=5/3\) due to the three translational degrees of freedom.</p>
+        <p>For either closure, the isotropic pressure tensor implies \(\nabla\cdot\mathsf P_e=\nabla\cdot(P_e\mathsf I)=\nabla P_e\). Faraday’s law then advances the magnetic field,</p>
+        <div class="model-equation" id="eq-faraday">
+          \[ \frac{\partial\mathbf B}{\partial t}=-c\nabla\times\mathbf E,
+             \qquad \nabla\cdot\mathbf B=0. \]
+        </div>
+
+        <h2 id="normalization">Code units</h2>
+        <p>When solving physical equations numerically, we often use <em>normalized units</em>, or <em>code units</em>, to simplify the equations and to express them relative to a chosen characteristic scale. We write \(\tilde Q\equiv Q/Q_0\) for the code value of a quantity \(Q\) and start with four reference scales.</p>
+        <div class="table-scroll" role="region" aria-label="Reference scales" tabindex="0">
+          <table aria-label="Four reference scales and their code variables">
+            <thead><tr><th scope="col">Quantity</th><th scope="col">Reference scale</th><th scope="col">Code variable</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Mass</th><td>Proton mass \(m_0\equiv m_p\)</td><td>\(\tilde m_s\equiv m_s/m_0\)</td></tr>
+              <tr><th scope="row">Charge</th><td>Elementary charge \(q_0\equiv e\)</td><td>\(\tilde q_s\equiv q_s/q_0=Z_s\)</td></tr>
+              <tr><th scope="row">Magnetic field</th><td>Chosen field strength \(B_0\)</td><td>\(\tilde{\mathbf B}\equiv\mathbf B/B_0\)</td></tr>
+              <tr><th scope="row">Number density</th><td>Chosen number density \(n_0\)</td><td>\(\tilde n_s\equiv n_s/n_0\)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For example, <a href="#eq-kinematics">Eq. (1)</a> gives \(v_0\equiv x_0/t_0\), and the <a href="#ion-momentum">definition of momentum</a> gives \(p_0\equiv m_0v_0\). With this momentum scale, setting the coefficient of \(\tilde q_s\tilde{\mathbf v}\times\tilde{\mathbf B}\) in <a href="#eq-force">Eq. (2)</a> to one gives</p>
+        <div class="model-equation">
+          \[ \frac{q_0v_0B_0t_0}{cp_0}=\frac{q_0B_0t_0}{m_0c}=1
+             \quad\Longrightarrow\quad t_0\equiv\frac{m_0c}{q_0 B_0}=\frac{m_pc}{eB_0}. \]
+        </div>
+        <p>Thus \(t_0\) is the inverse of the proton cyclotron frequency \(\Omega_i\equiv eB_0/(m_pc)\) in the reference field. Applying the same procedure, we obtain the scales in the following table.</p>
+        <div class="table-scroll" role="region" aria-label="Derived scales" tabindex="0">
+          <table aria-label="Matching the coefficients of the hybrid equations">
+            <thead><tr><th scope="col">Hybrid equation</th><th scope="col">Matching coefficients</th><th scope="col">Resulting definition</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="#eq-kinematics">Eq. (1)</a><br><a href="#ion-momentum">Momentum definition</a></th>
+                <td>\(x_0/t_0=v_0\)<br>\(p_0/v_0=m_p\)</td>
+                <td>\(v_0\equiv x_0/t_0\)<br>\(p_0\equiv m_pv_0\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-force">Lorentz force (2)</a>, magnetic term</th>
+                <td>\(p_0/t_0=e v_0 B_0/c\)</td>
+                <td>\(t_0\equiv m_pc/(eB_0)=1/\Omega_i\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-force">Lorentz force (2)</a>, electric term</th>
+                <td>\(p_0/t_0=eE_0\)</td><td>\(E_0\equiv v_0 B_0/c\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-moments">Eq. (3)</a></th>
+                <td>\(\rho_0/n_0=e\)<br>\(J_0/\rho_0=v_0\)</td>
+                <td>\(\rho_0\equiv en_0\)<br>\(J_0\equiv en_0v_0\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-ampere">Ampère’s law (10)</a></th>
+                <td>\(en_0x_0/t_0=cB_0/(4\pi x_0)\)</td>
+                <td>\(x_0\equiv c\sqrt{m_p/(4\pi e^2n_0)}\equiv d_i\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-kinematics">Eq. (1)</a></th>
+                <td>\(v_0=x_0/t_0\)</td><td>\(v_0=B_0/\sqrt{4\pi m_pn_0}\equiv v_A\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-ohm">Ohm’s law (9)</a>, pressure term</th>
+                <td>\(P_0/(en_0x_0)=E_0\)</td><td>\(P_0\equiv m_pn_0v_0^2=B_0^2/(4\pi)\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#isotropic-pressure">Ideal gas law</a></th>
+                <td>\(P_0=n_0k_BT_0\)</td><td>\(T_0\equiv P_0/(n_0k_B)=m_pv_0^2/k_B\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-eos">Eq. (11)</a></th>
+                <td>\(P_0=K_{e,0}n_0^{\gamma_e}\)</td><td>\(K_{e,0}\equiv P_0/n_0^{\gamma_e}\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-eos">Eq. (11)</a>, thermal conduction</th>
+                <td>\(P_0/t_0=\kappa_{e,0}T_0/x_0^2\)</td>
+                <td>\(\kappa_{e,0}=n_0 k_B d_i v_A\)</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#eq-moments">Eq. (3)</a></th>
+                <td>\(\rho_0=q_0f_0p_0^3=q_0n_0\)</td><td>\(f_0\equiv n_0/p_0^3\)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The derivatives are normalized as \(\partial/\partial t=(1/t_0)(\partial/\partial\tilde t)\), \(\nabla=\tilde\nabla/x_0\), and \(\nabla_p=\tilde\nabla_p/p_0\). <a href="#eq-faraday">Faraday’s law (12)</a> therefore gives the same electric field scale, \(E_0=x_0B_0/(ct_0)=v_0B_0/c\).</p>
+        <p>Choosing \(B_0\) and \(n_0\) is equivalent to choosing \(t_0\) and \(x_0=d_i\) because</p>
+        <div class="model-equation">
+          \[ B_0=\frac{m_pc}{e\,t_0},\qquad n_0=\frac{m_pc^2}{4\pi e^2}\frac{1}{d_i^2}. \]
+        </div>
+        <p>Since \(m_pc^2/(4\pi e^2)\) has units of \(\mathrm{cm}^{-1}\), \(n_0\) has units of \(\mathrm{cm}^{-3}\) even in one- and two-dimensional simulations.</p>
+        <p>The field strength \(B_0\) and density \(n_0\) set the Alfvén speed \(v_A=B_0/\sqrt{4\pi m_p n_0}\). A run that specifies \(\tilde c\equiv c/v_A\) therefore fixes the ratio \(B_0^2/n_0=4\pi m_p c^2/\tilde c^2\). Choosing either the field strength or the density then determines the other.</p>
+
+        <h2 id="code-equations">Equations in code units</h2>
+        <p>With the <a href="#normalization">reference scales</a> above, time is measured in units of \(1/\Omega_i\) and distance in units of \(d_i=c/\omega_{p0}\), where \(\omega_{p0}\equiv\sqrt{4\pi n_0e^2/m_p}\) is the plasma frequency. The links below point to the corresponding equations in physical units.</p>
+
+        <h3>Ion motion</h3>
+        <p>An ion of species \(s\) has mass \(\tilde m_s=m_s/m_p\) and charge \(\tilde q_s=q_s/e=Z_s\).</p>
+        <dl class="code-equation-list">
+          <div>
+            <dt><a href="#ion-momentum">Velocity and Lorentz factor</a></dt>
+            <dd>\[ \tilde{\mathbf v}=\frac{\tilde{\mathbf p}}{\gamma\tilde m_s},\qquad
+                   \gamma=\sqrt{1+\frac{\tilde p^2}{\tilde m_s^2\tilde c^2}}. \]</dd>
+          </div>
+          <div>
+            <dt><a href="#eq-kinematics">Eq. (1)</a></dt>
+            <dd>\[ \frac{\mathrm d\tilde{\mathbf x}}{\mathrm d\tilde t}=\tilde{\mathbf v}. \]</dd>
+          </div>
+          <div>
+            <dt><a href="#eq-force">Lorentz force</a></dt>
+            <dd>
+              \[ \frac{\mathrm d\tilde{\mathbf w}}{\mathrm d\tilde t}
+                 =\frac{\tilde q_s}{\tilde m_s}\left(\tilde{\mathbf E}+\tilde{\mathbf v}\times\tilde{\mathbf B}\right),
+                 \qquad \tilde{\mathbf w}=\frac{\tilde{\mathbf p}}{\tilde m_s}=\gamma\tilde{\mathbf v}. \]
+            </dd>
+          </div>
+        </dl>
+
+        <h3>Charge and current</h3>
+        <dl class="code-equation-list">
+          <div>
+            <dt><a href="#eq-moments">Eq. (3)</a></dt>
+            <dd>\[ \tilde\rho_s=\tilde q_s\tilde n_s,\qquad
+                   \tilde n_s=\int\tilde f_s\,\mathrm d^3\tilde p. \]</dd>
+          </div>
+          <div>
+            <dt><a href="#eq-moments">Eq. (3)</a></dt>
+            <dd>\[ \tilde{\mathbf J}_s=\tilde q_s\tilde n_s\tilde{\mathbf u}_s. \]</dd>
+          </div>
+          <div>
+            <dt><a href="#eq-neutrality">Quasineutrality</a></dt>
+            <dd>\[ \tilde\rho_{\mathcal K}=\sum_{s\in\mathcal K}\tilde\rho_s=\tilde n_e,\qquad
+                   \tilde{\mathbf J}_{\mathcal K}=\sum_{s\in\mathcal K}\tilde{\mathbf J}_s. \]</dd>
+          </div>
+          <div>
+            <dt><a href="#eq-ampere">Ampère’s law</a></dt>
+            <dd>\[ \tilde{\mathbf J}=\tilde\nabla\times\tilde{\mathbf B}. \]</dd>
+          </div>
+          <div>
+            <dt><a href="#eq-electron-velocity">Eq. (8)</a></dt>
+            <dd>\[ \tilde{\mathbf u}_e=\frac{\tilde{\mathbf J}_{\mathcal K}-\tilde{\mathbf J}}{\tilde n_e}. \]</dd>
+          </div>
+        </dl>
+
+        <h3>Electron pressure and fields</h3>
+        <dl class="code-equation-list">
+          <div>
+            <dt><a href="#eq-eos">Eq. (11)</a></dt>
+            <dd>
+              \[ \tilde P_e=\tilde n_e\tilde T_e=\tilde K_e\tilde n_e^{\gamma_e}. \]
+            </dd>
+          </div>
+          <div>
+            <dt><a href="#eq-eos">Eq. (11)</a></dt>
+            <dd>
+              \[ \frac{\mathrm D\tilde P_e}{\mathrm D\tilde t}
+                 +\gamma_e\tilde P_e\tilde\nabla\cdot\tilde{\mathbf u}_e
+                 =(\gamma_e-1)\tilde\kappa_e\tilde\nabla^2\tilde T_e. \]
+            </dd>
+          </div>
+          <div>
+            <dt><a href="#eq-ohm">Ohm’s law</a></dt>
+            <dd>\[ \tilde{\mathbf E}=\frac{(\tilde{\mathbf J}-\tilde{\mathbf J}_{\mathcal K})\times\tilde{\mathbf B}
+                   -\tilde\nabla\tilde P_e}{\tilde n_e}. \]</dd>
+          </div>
+          <div>
+            <dt><a href="#eq-faraday">Faraday’s law</a></dt>
+            <dd>
+              \[ \frac{\partial\tilde{\mathbf B}}{\partial\tilde t}=-\tilde\nabla\times\tilde{\mathbf E},
+                 \qquad \tilde\nabla\cdot\tilde{\mathbf B}=0. \]
+            </dd>
+          </div>
+        </dl>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

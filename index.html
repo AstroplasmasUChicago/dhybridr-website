@@ -46,11 +46,11 @@
     })();
   </script>
   <link rel="stylesheet" href="links.css">
-  <link rel="stylesheet" href="site.css?v=full-domain-1">
-  <script data-page defer src="film-loop.js?v=full-domain-1&nav=3"></script>
-  <link rel="stylesheet" href="layout.css">
-  <link rel="stylesheet" href="section-shell.css?v=3">
-  <script src="page-snapshot.js?v=4"></script>
+  <link rel="stylesheet" href="site.css?v=playlist-3">
+  <script data-page defer src="film-loop.js?v=playlist-3"></script>
+  <link rel="stylesheet" href="layout.css?v=playlist-2">
+  <link rel="stylesheet" href="section-shell.css?v=4">
+  <script src="page-snapshot.js?v=5"></script>
   <script src="page-transition.js?v=4"></script>
 </head>
 <body class="viewer">
@@ -71,10 +71,15 @@
     <figure class="film-view">
       <div class="plate" aria-hidden="true">
         <video id="film" muted playsinline preload="none"></video>
+        <video id="film-next" muted playsinline preload="none"></video>
       </div>
       <figcaption class="foot" id="film-caption" tabindex="-1">
-        <em class="film-description">Ion density in a supersonic shear flow</em>
-        <button class="motion" id="playback" type="button" aria-controls="film" aria-label="Play animation" hidden>
+        <span class="film-descriptions">
+          <em class="film-description" data-clip="shear" aria-hidden="false">Ion density in a supersonic shear flow</em>
+          <em class="film-description" data-clip="turbulence" aria-hidden="true">Magnetic-field magnitude in driven turbulence</em>
+          <em class="film-description" data-clip="bell-45s-gentler" aria-hidden="true">Perpendicular magnetic-field magnitude in the Bell instability</em>
+        </span>
+        <button class="motion" id="playback" type="button" aria-controls="film film-next" aria-label="Play animation" hidden>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path class="pause-icon" d="M5.5 3.5v9m5-9v9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
             <path class="play-icon" d="M4.5 3.5 11.5 8l-7 4.5z" fill="currentColor"/>

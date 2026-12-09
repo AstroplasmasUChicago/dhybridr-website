@@ -6,12 +6,12 @@
   <title>Documentation · dHybridR</title>
   <link rel="stylesheet" href="links.css">
   <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="layout.css">
-  <link rel="stylesheet" href="section-shell.css?v=3">
-  <script src="page-snapshot.js?v=4"></script>
+  <link rel="stylesheet" href="layout.css?v=guide-spacing">
+  <link rel="stylesheet" href="section-shell.css?v=4">
+  <script src="page-snapshot.js?v=5"></script>
   <script src="page-transition.js?v=4"></script>
-  <link rel="stylesheet" href="guide-rail.css">
-  <link rel="stylesheet" href="guides.css">
+  <link rel="stylesheet" href="guide-rail.css?v=9">
+  <link rel="stylesheet" href="guides.css?v=2">
   <script data-page src="cluster-guides.js?v=3"></script>
   <script data-page src="guides.js?v=4"></script>
 </head>
@@ -35,16 +35,17 @@
           width="1248" height="702" fetchpriority="high">
         <h1 class="section-title">Documentation</h1>
       </header>
-      <article class="guide">
-        <nav class="guide-list" aria-label="Documentation guides">
-          <a href="install.html" data-prefetch>
-            <strong>Build dHybridR</strong>
-          </a>
-          <a href="first-run.html" data-prefetch>
-            <strong>Run your first simulation</strong>
-          </a>
-        </nav>
-      </article>
+      <nav class="guide-list" aria-label="Documentation guides">
+        <section>
+          <h2>Getting started</h2>
+          <a href="install.html" data-prefetch>Build dHybridR</a>
+          <a href="first-run.html" data-prefetch>Run your first simulation</a>
+        </section>
+        <section>
+          <h2>Understanding the code</h2>
+          <a href="hybrid-equations.html" data-prefetch>Hybrid PIC equations and units</a>
+        </section>
+      </nav>
     </main>
   </div>
   <script data-page async src="navigation.js?v=3" fetchpriority="low"></script>

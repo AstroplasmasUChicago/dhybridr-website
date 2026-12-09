@@ -19,9 +19,9 @@
     const runtime = document.createElement('script');
     runtime.pageSignal = signal;
     runtime.dataset.pageStyle = '';
-    runtime.src = new URL('render.js?v=3', base);
+    runtime.src = new URL('render.js?v=5', base);
     if (delimited) runtime.setAttribute('data-delimited', '');
-    const css = new URL('math.css', base).href;
+    const css = new URL('math.css?v=5', base).href;
     if (Array.from(document.styleSheets).some(sheet => sheet.href === css && !sheet.disabled &&
         (!sheet.media.length || matchMedia(sheet.media.mediaText).matches))) {
       document.head.append(runtime);

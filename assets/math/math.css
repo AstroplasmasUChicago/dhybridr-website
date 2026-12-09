@@ -1,3 +1,5 @@
+@import url("katex-0.16.47.min.css");
+
 @font-face {
   font-family: "Latin Modern Math";
   src: url("latinmodern-math.woff2") format("woff2"), url("latinmodern-math.otf") format("opentype");
@@ -5,13 +7,29 @@
 }
 math { font-family: "Latin Modern Math", math }
 math[display="block"] { inline-size: max-content; margin-inline: auto }
+.katex { font-size: 1em }
+.katex-display { width: max-content; margin: 0 auto }
+body { counter-reset: equation }
+.equation-row {
+  display: block; position: relative; padding-inline: 2.25rem; margin-block: .4em;
+  counter-increment: equation;
+}
+.equation-row::after {
+  content: "(" counter(equation) ")";
+  content: "(" counter(equation) ")" / "Equation " counter(equation);
+  position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%);
+  font: 1rem "Latin Modern Math", serif;
+}
+@media (max-width: 480px) {
+  .equation-row { padding-inline-start: 0 }
+}
 .math-frame { display: contents }
 .math-frame.fit {
   display: inline-block; position: relative; vertical-align: middle;
   width: var(--math-width); height: var(--math-height); overflow: clip;
 }
 .math-frame.fit.display-math { display: block; margin-inline: auto }
-.math-frame.fit > math {
+.math-frame.fit > :is(math, .katex, .katex-display) {
   position: absolute; left: 2px; top: 2px; margin: 0; inline-size: max-content;
   transform: scale(var(--math-scale)); transform-origin: top left;
 }

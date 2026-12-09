@@ -1,14 +1,28 @@
 @font-face {
-  font-family: "Inter Site";
+  font-family: "dHybridR Site Sans";
   src: url("assets/inter/Inter-Regular.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Inter Site";
+  font-family: "dHybridR Site Sans";
   src: url("assets/inter/Inter-Medium.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
+}
+@font-face {
+  font-family: "dHybridR Site Sans";
+  src: url("assets/inter/SiteSans-Regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "dHybridR Site Sans";
+  src: url("assets/inter/SiteSans-Medium-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+0300-036F, U+2000-206F, U+20AC, U+2122, U+2212;
 }
 :root {
   color-scheme: light;
@@ -16,7 +30,7 @@
   --ink: #18191b;
   --muted: #565959;
   --gutter: clamp(.875rem, 2.5vw, 2.75rem);
-  font-family: "Inter Site", Arial, sans-serif;
+  font-family: "dHybridR Site Sans", Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -24,6 +38,12 @@
 [hidden] { display: none !important }
 body, h1, h2, h3, p, figure { margin: 0 }
 body { line-height: 1.45; -webkit-font-smoothing: antialiased }
+:is(pre, code, samp) { font-family: ui-monospace, "DejaVu Sans Mono", Consolas, monospace }
+:is(code, samp):not(pre *) {
+  font-size: .9rem; overflow-wrap: anywhere;
+  padding: .08em .28em; border-radius: .22em; background: rgb(36 43 51 / 9%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 button, select { color: inherit; font: inherit }
 button:focus-visible, select:focus-visible {
   outline: 2px solid #4055a5; outline-offset: 4px;
@@ -53,10 +73,11 @@ button:focus-visible, select:focus-visible {
 .intro nav { display: grid; justify-items: start; margin-top: 1.55rem }
 .intro nav a { padding-block: .36rem }
 .hero :focus-visible { outline-color: white; box-shadow: 0 0 0 5px #273459 }
-.plate { position: absolute; z-index: -1; inset: 0; overflow: hidden }
+.plate { position: absolute; z-index: -1; inset: 0; overflow: hidden; isolation: isolate }
 .plate video, .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+#film-next { opacity: 0 }
 .viewer .plate::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+  content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
   background-image: var(--film-poster), var(--opening-frame);
   background-size: cover; background-position: center; background-repeat: no-repeat;
 }
@@ -66,6 +87,9 @@ button:focus-visible, select:focus-visible {
   justify-content: space-between; gap: .2rem 1rem; flex-wrap: wrap;
   padding: .4rem var(--gutter) max(.65rem, env(safe-area-inset-bottom)); font-size: .875rem;
 }
+.film-descriptions { display: grid; min-width: 0; max-width: 100% }
+.film-description { grid-area: 1 / 1; align-self: end; overflow-wrap: anywhere }
+.film-description[aria-hidden="true"] { opacity: 0; pointer-events: none; user-select: none }
 .motion {
   display: grid; place-items: center; position: relative; width: 2.75rem; height: 2.75rem;
   border: 0; border-radius: 50%; padding: 0; background: transparent; cursor: pointer;
@@ -87,7 +111,7 @@ article p { margin-top: 1em; line-height: 1.65 }
 article :is(p, figcaption) a { font-weight: 500 }
 article pre { padding: 1rem; background: #f1f2f0; white-space: pre-wrap; overflow-wrap: anywhere }
 .lead { font-size: 1.13rem }
-.model-equation { margin: 1.45rem 0; text-align: center; padding: 1rem 0; font-size: clamp(1.1rem, 3vw, 1.3rem) }
+.model-equation { margin: 1.45rem 0; text-align: center; padding: 1rem 0 }
 .figure { margin-top: 1.4rem }
 .figure img { display: block; width: auto; max-width: 100%; height: auto }
 .figure figcaption, .references { margin-top: .8rem; font-size: .92rem; color: var(--muted) }

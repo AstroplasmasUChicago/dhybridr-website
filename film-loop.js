@@ -1,236 +1,172 @@
 dhybridrPage.mount(signal => {
-  const film = document.getElementById('film');
+  let current = document.getElementById('film');
+  let next = document.getElementById('film-next');
+  if (!current.canPlayType('video/mp4')) return;
+
+  const plate = current.parentElement;
   const button = document.getElementById('playback');
-  const plate = film.parentElement;
-  const poster = document.querySelector('link[data-film-stem]');
-  const filmRevision = new URL(poster.href).search;
-  const network = navigator.connection;
-
-  const streamStem = poster.dataset.filmStem;
-  const codec = streamStem.endsWith('-desktop') ? 'avc1.640033' : 'avc1.64002a';
-  const mime = `video/mp4; codecs="${codec}"`;
-  const Source = window.MediaSource || window.ManagedMediaSource;
-  const canStream = location.protocol !== 'file:' && Source?.isTypeSupported(mime);
-  if (!canStream && !film.canPlayType(mime)) return;
-
+  const captions = new Map(Array.from(document.querySelectorAll('.film-description'),
+    caption => [caption.dataset.clip, caption]));
+  const clips = [...captions.keys()];
+  const palettes = ['periwinkle', 'sea-glass', 'apricot'];
+  const openingPalette = document.documentElement.dataset.filmPalette;
+  const compact = matchMedia('(max-width: 720px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let userChoice = null;
+  const network = navigator.connection;
+  const overlap = 3;
+  const failed = new Set();
   let inView = false;
-  let started = false;
-  let failed = false;
-  let restoringFile = false;
-  let startupFrames = 0;
-  let fillBuffer;
-  let frameRequest, paintRequest;
-  const intro = 5;
-  const period = 3601 / 60;
+  let userChoice = null;
+  let blending = false;
+  let described = current;
+  let tickRequest = 0;
 
   function wantsPlayback() {
-    return inView && !document.hidden && !failed &&
+    return !signal.aborted && inView && !document.hidden && failed.size < clips.length &&
       (userChoice ?? (!reduced.matches && !network?.saveData));
   }
 
-  function reflectMotion() {
-    if (signal.aborted) return;
-    const paused = restoringFile || startupFrames ? !wantsPlayback() : film.paused;
-    button.dataset.state = paused ? 'paused' : 'playing';
-    button.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
-  }
-
-  function releaseSource() {
-    if (frameRequest !== undefined) film.cancelVideoFrameCallback(frameRequest);
-    if (paintRequest !== undefined) cancelAnimationFrame(paintRequest);
-    if (film.src.startsWith('blob:')) URL.revokeObjectURL(film.src);
-  }
-
-  function setSource(url) {
-    releaseSource();
-    plate.classList.remove('has-frame');
-    film.src = url;
-    const source = film.src;
-    function reveal() {
-      if (!signal.aborted && !failed && film.currentSrc === source) plate.classList.add('has-frame');
-    }
-    if (film.requestVideoFrameCallback) {
-      frameRequest = film.requestVideoFrameCallback(reveal);
-    } else {
-      film.addEventListener('playing', () => {
-        paintRequest = requestAnimationFrame(() => { paintRequest = requestAnimationFrame(reveal); });
-      }, { once: true, signal });
-    }
-  }
-
-  function useFile() {
-    const elapsed = film.currentTime;
-    const position = elapsed < intro ? elapsed : intro + (elapsed - intro) % period;
-    const file = streamStem + '.mp4' + filmRevision;
-    let triedBlob = false;
-
-    async function playFrom(time) {
-      // Static servers without byte ranges can play progressively but cannot
-      // seek, even after buffering. Make the fallback seekable only if needed.
-      const ranges = film.seekable;
-      if (!triedBlob && location.protocol !== 'file:' &&
-          (!ranges.length || ranges.end(ranges.length - 1) < time)) {
-        triedBlob = true;
-        restoringFile = true;
-        film.pause();
-        reflectMotion();
-        try {
-          const response = await fetch(file, { cache: 'force-cache', signal });
-          if (!response.ok) throw Error('Film unavailable');
-          const blob = await response.blob();
-          if (signal.aborted) return;
-          film.addEventListener('loadedmetadata', () => {
-            restoringFile = false;
-            film.currentTime = time;
-            syncMotion();
-          }, { once: true, signal });
-          film.preload = 'metadata';
-          setSource(URL.createObjectURL(blob));
-          return;
-        } catch {
-          if (signal.aborted) return;
-          restoringFile = false;
-        }
+  function loadClip(video, clip, palette = palettes[Math.floor(Math.random() * palettes.length)]) {
+    video.dataset.clip = clip;
+    video.dataset.palette = palette;
+    video.preload = 'auto';
+    const size = compact.matches ? 'compact' : 'desktop';
+    video.src = 'assets/home-film/playlist/' + clip + '-' + palette + '-' + size + '.mp4';
+    if (video === current && !plate.classList.contains('has-frame')) {
+      const source = video.src;
+      const reveal = () => {
+        if (!signal.aborted && video === current && video.currentSrc === source) plate.classList.add('has-frame');
+      };
+      if (video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(reveal);
+      } else {
+        video.addEventListener('playing', () => {
+          requestAnimationFrame(() => requestAnimationFrame(reveal));
+        }, { once: true, signal });
       }
-      film.currentTime = time;
+    }
+  }
+
+  function clearClip(video) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    delete video.dataset.clip;
+    delete video.dataset.palette;
+  }
+
+  function following(id) {
+    const index = clips.indexOf(id);
+    for (let offset = 1; offset <= clips.length; offset++) {
+      const clip = clips[(index + offset) % clips.length];
+      if (!failed.has(clip)) return clip;
+    }
+  }
+
+  function describe(video) {
+    described = video;
+    const visible = video?.dataset.clip ?? clips[0];
+    for (const [id, caption] of captions) caption.setAttribute('aria-hidden', String(id !== visible));
+    document.documentElement.dataset.filmPalette = video?.dataset.palette ?? openingPalette;
+  }
+
+  function play(video) {
+    if (!video.paused || video.ended) return;
+    const source = video.src;
+    video.play().catch(error => {
+      if (signal.aborted || video.src !== source || error.name !== 'NotAllowedError') return;
+      userChoice = false;
       syncMotion();
-    }
-    if (position > 0) film.addEventListener('loadedmetadata', () => playFrom(position), { once: true, signal });
-    film.addEventListener('ended', () => playFrom(intro), { signal });
-    film.addEventListener('error', () => {
-      failed = true;
-      button.hidden = true;
-      plate.classList.remove('has-frame');
-      film.hidden = true;
-    }, { once: true, signal });
-    setSource(file);
+    });
   }
 
-  function startStream() {
-    startupFrames = 30;
-    reflectMotion();
-    if (Source === window.ManagedMediaSource) film.disableRemotePlayback = true;
-    const media = new Source();
-    const url = URL.createObjectURL(media);
-    const events = new AbortController();
-    const options = { signal: events.signal };
-    signal.addEventListener('abort', () => events.abort(), { once: true, signal: events.signal });
+  function scheduleTick() {
+    if (wantsPlayback() && !tickRequest) tickRequest = requestAnimationFrame(tick);
+  }
 
-    // The dissolve contains the first five seconds of the next pass.
-    // Repeat from frame 300 and append without seeking the decoder.
-    // Short segments let the film start promptly while building a playback buffer.
-    const opening = [
-      ['-intro.mp4', 30], ['-intro-rest.m4s', 30], ['-intro-tail.m4s', 60],
-      ['-intro-02.m4s', 60], ['-intro-03.m4s', 60], ['-intro-04.m4s', 60]
-    ];
-    const repeatStart = opening.length;
-    const chunks = [
-      ...opening, ['-repeat-00.m4s', 60],
-      ...Array.from({ length: 4 }, (_, part) => ['-repeat-00-' + (part + 1) + '.m4s', 60]),
-      ...Array.from({ length: 11 }, (_, part) => [
-        '-repeat-' + String(part + 1).padStart(2, '0') + '.m4s', part === 10 ? 301 : 300
-      ])
-    ];
-    const repeatBytes = new Map();
-    let buffer, fetching = false, index = 0, cycle = 0, queuedFrames = 0;
-    let downloadSecondsPerFilmSecond = 1;
-
-    function fallback() {
-      if (events.signal.aborted) return;
-      events.abort();
-      fillBuffer = null;
-      startupFrames = 0;
-      repeatBytes.clear();
-      useFile();
-      syncMotion();
+  function tick() {
+    tickRequest = 0;
+    if (!wantsPlayback()) return;
+    const remaining = current.ended ? 0 : current.duration - current.currentTime;
+    if (remaining <= 12 && !next.dataset.clip) loadClip(next, following(current.dataset.clip));
+    if (remaining <= overlap && !blending) {
+      blending = true;
+      play(next);
     }
-
-    async function fill() {
-      if (!wantsPlayback() || !buffer || buffer.updating || fetching || events.signal.aborted) return;
-      try {
-        if (buffer.buffered.length && film.currentTime - buffer.buffered.start(0) > 15) {
-          buffer.remove(0, film.currentTime - 5);
-          return;
-        }
-        const [suffix, frames] = chunks[index];
-        let bytes = repeatBytes.get(index);
-        // Leave enough lead for the next chunk at the observed download speed.
-        const lead = bytes ? 3 : Math.max(3, 2 + frames / 60 * downloadSecondsPerFilmSecond * 1.5);
-        if (queuedFrames / 60 - film.currentTime >= lead) return;
-        fetching = true;
-        if (!bytes) {
-          const start = performance.now();
-          const response = await fetch(streamStem + suffix + filmRevision, { ...options, cache: 'force-cache' });
-          if (!response.ok) throw Error('Film segment unavailable');
-          bytes = await response.arrayBuffer();
-          if (events.signal.aborted) return;
-          const elapsedMs = performance.now() - start;
-          // On a slower first fetch, buffer both half-second pieces before moving.
-          if (index === 0 && elapsedMs > 250) startupFrames = 60;
-          downloadSecondsPerFilmSecond = elapsedMs / 1000 / (frames / 60);
-          // Let the HTTP cache hold the larger desktop segments between passes.
-          if (index >= repeatStart && streamStem.endsWith('-compact')) repeatBytes.set(index, bytes);
-        }
-        if (index === repeatStart) buffer.timestampOffset = cycle * period;
-        buffer.appendBuffer(bytes);
-        queuedFrames += frames;
-        if (startupFrames && queuedFrames >= startupFrames) {
-          startupFrames = 0;
-          syncMotion();
-        }
-        if (++index === chunks.length) {
-          index = repeatStart;
-          cycle++;
-        }
-      } catch {
-        if (!events.signal.aborted) fallback();
-      } finally {
-        fetching = false;
+    if (blending && next.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      // Keep the outgoing frame opaque, even if the incoming decoder takes longer to start.
+      const progress = Math.min(1, next.currentTime / overlap);
+      next.style.opacity = progress;
+      if (current.dataset.clip !== next.dataset.clip) {
+        captions.get(current.dataset.clip).style.opacity = 1 - progress;
+        captions.get(next.dataset.clip).style.opacity = progress;
+      }
+      if (progress >= 0.5 && next !== described) describe(next);
+      if (progress >= 1) {
+        [current, next] = [next, current];
+        current.style.zIndex = '0';
+        next.style.zIndex = '1';
+        next.style.opacity = '0';
+        clearClip(next);
+        blending = false;
       }
     }
-    fillBuffer = fill;
-    media.addEventListener('sourceopen', () => {
-      try {
-        buffer = media.addSourceBuffer(mime);
-        media.duration = Infinity;
-        buffer.addEventListener('updateend', fill, options);
-        buffer.addEventListener('error', fallback, options);
-        fill();
-      } catch {
-        fallback();
-      }
-    }, { ...options, once: true });
-    film.addEventListener('timeupdate', fill, options);
-    film.addEventListener('error', fallback, options);
-    setSource(url);
+    if (blending || (remaining <= overlap + 0.5 && remaining > overlap)) scheduleTick();
   }
 
   function syncMotion() {
-    if (signal.aborted) return;
-    if (!wantsPlayback() || restoringFile) {
-      film.pause();
-      reflectMotion();
+    const playing = wantsPlayback();
+    button.dataset.state = playing ? 'playing' : 'paused';
+    button.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+    if (!playing) {
+      current.pause();
+      next.pause();
+      cancelAnimationFrame(tickRequest);
+      tickRequest = 0;
       return;
     }
-    if (!started) {
-      started = true;
-      if (canStream) startStream();
-      else useFile();
-    }
-    fillBuffer?.();
-    if (!startupFrames && film.paused) film.play().catch(reflectMotion);
+    if (!current.dataset.clip) loadClip(current, clips[0], openingPalette);
+    play(current);
+    if (blending) play(next);
+    scheduleTick();
   }
 
-  reflectMotion();
+  function mediaError(event) {
+    const video = event.currentTarget;
+    if (!video.error || !video.dataset.clip) return;
+    failed.add(video.dataset.clip);
+    const replacement = following(video.dataset.clip);
+    blending = false;
+    next.style.opacity = '0';
+    clearClip(next);
+    if (video === current || !replacement) {
+      clearClip(current);
+      plate.classList.remove('has-frame');
+      if (replacement) {
+        loadClip(current, replacement);
+      } else {
+        button.hidden = true;
+      }
+    }
+    for (const caption of captions.values()) caption.style.removeProperty('opacity');
+    describe(replacement ? current : null);
+    syncMotion();
+  }
+
+  for (const video of [current, next]) {
+    for (const type of ['timeupdate', 'loadeddata', 'ended']) video.addEventListener(type, scheduleTick, { signal });
+    video.addEventListener('error', mediaError, { signal });
+  }
+
+  current.style.zIndex = '0';
+  current.style.opacity = '1';
+  next.style.zIndex = '1';
+  next.style.opacity = '0';
   button.hidden = false;
   button.addEventListener('click', () => {
     userChoice = button.dataset.state === 'paused';
     syncMotion();
   }, { signal });
-  film.addEventListener('play', reflectMotion, { signal });
-  film.addEventListener('pause', reflectMotion, { signal });
   reduced.addEventListener('change', () => { userChoice = null; syncMotion(); }, { signal });
   network?.addEventListener('change', syncMotion, { signal });
   document.addEventListener('visibilitychange', syncMotion, { signal });
@@ -238,12 +174,12 @@ dhybridrPage.mount(signal => {
     inView = entry.isIntersecting;
     syncMotion();
   });
-  observer.observe(film);
+  observer.observe(plate);
+  syncMotion();
   signal.addEventListener('abort', () => {
     observer.disconnect();
-    film.pause();
-    releaseSource();
-    film.removeAttribute('src');
-    film.load();
+    cancelAnimationFrame(tickRequest);
+    clearClip(current);
+    clearClip(next);
   }, { once: true });
 });
