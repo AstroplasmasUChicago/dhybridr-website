@@ -21,7 +21,7 @@ Pages that use the shared site head automatically get the crossfade, including n
 - `documentation.html`, `install.html`, and `first-run.html` contain the guide text.
 - Edit the equations and units guide in `tools/hybrid-equations.html.in`. Write raw LaTeX inside `\(...\)` or `\[...\]`, then run `node tools/render-equations.mjs` to regenerate `hybrid-equations.html` with the bundled KaTeX.
 - `guides.js` maps machine and build target selections to recipes. `cluster-guides.js` generates the matching batch scripts.
-- `downloads/` contains the Midway2 compatibility patch. Bundled font and math-renderer license notices are in `assets/inter/` and `assets/math/`.
+- `downloads/` contains the compatibility patch for dHybridR revisions predating the Midway2 fixes in `9195e073`. Bundled font and math-renderer license notices are in `assets/inter/` and `assets/math/`.
 
 ## Publish with GitHub Pages
 

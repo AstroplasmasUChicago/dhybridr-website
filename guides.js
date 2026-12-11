@@ -30,13 +30,9 @@ dhybridrPage.mount(function initGuide(signal) {
     const executable = 'build-' + recipe + '/dHybridR';
     const run = '../' + executable + ' ../input/input > run.log 2>&1';
     const target = mode.toUpperCase();
-    let build = 'just ' + recipe;
-    if (key === 'midway2') {
-      build = "DH_EXTRA_CMAKE_FLAGS='-DCMAKE_CXX_STANDARD=11 -DCMAKE_CXX_STANDARD_REQUIRED=ON' " + '\\' + '\n  just ' + recipe;
-    }
 
     const values = {
-      name, target, build,
+      name, target, build: 'just ' + recipe,
       check: 'test -x ' + executable + ' && echo "Executable ready"',
       checkResult: '“Executable ready” means the compiled file exists and is marked as runnable.',
       launchTitle: local ? 'Run the example' : 'Submit the job'
