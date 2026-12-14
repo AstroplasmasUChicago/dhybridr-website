@@ -1,5 +1,5 @@
-#developers article { container-type: inline-size }
-.developer-print { margin-top: 1rem }
+#contributors article { container-type: inline-size }
+.contributor-print { margin-top: 1rem }
 .print-strips {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -25,7 +25,7 @@
 [data-person="colby"] { --slice: 100%; --focus: 80% 50% }
 [data-person="damiano"] { --zoom: 1.6; --origin: 41% 6% }
 .portrait-frame:empty, .portrait-frame.no-photo {
-  background: #e7e9e4 url("assets/developers/shear-contours.webp") var(--slice, 50%) center / 400% auto no-repeat;
+  background: #e7e9e4 url("assets/contributors/shear-contours.webp") var(--slice, 50%) center / 400% auto no-repeat;
 }
 .person-name, .affiliation { display: block }
 .person-name { margin-top: .85rem; font-size: clamp(1.05rem, 2.4cqi, 1.5rem); letter-spacing: -.035em }

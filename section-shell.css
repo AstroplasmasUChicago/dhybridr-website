@@ -45,7 +45,7 @@
 .reader [id] { scroll-margin-top: 1.5rem }
 
 #publications { --reading-paper: #f1f6f3 }
-#developers { --reading-paper: #f8f4f1 }
+#contributors { --reading-paper: #f8f4f1 }
 .section-heading {
   position: relative; isolation: isolate; display: grid; align-content: end;
   min-height: clamp(6.75rem, 24vh, 15rem);
