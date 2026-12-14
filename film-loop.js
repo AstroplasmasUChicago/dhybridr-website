@@ -26,31 +26,23 @@ dhybridrPage.mount(signal => {
   }
 
   function rendition(clip) {
-    // Completed same-origin transfers give browsers without connection hints a measured rate.
-    // Use the most recently finished substantial transfer, ignoring browser cache hits.
-    let sample;
-    for (const entry of performance.getEntriesByType('resource')) {
-      if (entry.transferSize > 8192 && entry.name.startsWith(location.origin + '/') &&
-          entry.duration > 0 && (!sample || entry.responseEnd > sample.responseEnd)) sample = entry;
+    const mbps = network?.downlink;
+    if (network?.saveData || (mbps > 0 && mbps < 2.5)) {
+      return clip === 'bell-45s-gentler' ? 'low' : 'compact';
     }
-    const mbps = sample ? 8 * sample.transferSize / (1000 * sample.duration) : (network?.downlink || 0);
-    const constrained = network?.saveData || (network?.downlink > 0 && network.downlink < 2.5) ||
-      mbps < 2.5;
-    if (constrained) return clip === 'bell-45s-gentler' ? 'low' : 'compact';
+    if (mbps > 0 && mbps < 5) return 'compact';
 
     const shear = clip === 'shear';
-    const density = Math.min(devicePixelRatio, 1.25);
-    const fitsCompact = plate.clientWidth * density <= (shear ? 768 : 1032) &&
-      plate.clientHeight * density <= (shear ? 768 : 720);
-    // Desktop shear peaks below the other desktop movies, which can average over 10 Mbps.
-    return fitsCompact || mbps < (shear ? 5 : 14) ? 'compact' : 'desktop';
+    const fitsCompact = plate.clientWidth * devicePixelRatio <= (shear ? 768 : 1032) &&
+      plate.clientHeight * devicePixelRatio <= (shear ? 768 : 720);
+    return fitsCompact ? 'compact' : 'desktop';
   }
 
-  function loadClip(video, clip, palette = palettes[Math.floor(Math.random() * palettes.length)]) {
+  function loadClip(video, clip, palette = palettes[Math.floor(Math.random() * palettes.length)], size = rendition(clip)) {
     video.dataset.clip = clip;
     video.dataset.palette = palette;
+    video.dataset.rendition = size;
     video.preload = 'auto';
-    const size = rendition(clip);
     video.src = 'assets/home-film/playlist/' + clip + '-' + palette + '-' + size + '.mp4';
     if (video === current && !plate.classList.contains('has-frame')) {
       const source = video.src;
@@ -67,12 +59,23 @@ dhybridrPage.mount(signal => {
     }
   }
 
+  function refreshRendition(video) {
+    const { clip, palette } = video.dataset;
+    const size = rendition(clip);
+    if (size === video.dataset.rendition) return;
+    const position = video.currentTime;
+    loadClip(video, clip, palette, size);
+    video.load();
+    video.currentTime = position;
+  }
+
   function clearClip(video) {
     video.pause();
     video.removeAttribute('src');
     video.load();
     delete video.dataset.clip;
     delete video.dataset.palette;
+    delete video.dataset.rendition;
   }
 
   function following(id) {
@@ -125,6 +128,7 @@ dhybridrPage.mount(signal => {
         next.style.opacity = '0';
         clearClip(next);
         blending = false;
+        syncMotion();
       }
     }
     if (blending || (remaining <= overlap + 0.5 && remaining > overlap)) scheduleTick();
@@ -141,7 +145,12 @@ dhybridrPage.mount(signal => {
       tickRequest = 0;
       return;
     }
-    if (!current.dataset.clip) loadClip(current, clips[0], openingPalette);
+    if (!current.dataset.clip) {
+      loadClip(current, clips[0], openingPalette);
+    } else if (!blending) {
+      // Once the next film is queued, apply size changes there to preserve the crossfade.
+      refreshRendition(next.dataset.clip ? next : current);
+    }
     play(current);
     if (blending) play(next);
     scheduleTick();
@@ -189,6 +198,7 @@ dhybridrPage.mount(signal => {
     syncMotion();
   }, { signal });
   network?.addEventListener('change', syncMotion, { signal });
+  window.addEventListener('resize', syncMotion, { signal });
   document.addEventListener('visibilitychange', syncMotion, { signal });
   const observer = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;

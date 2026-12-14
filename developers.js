@@ -1,7 +1,5 @@
 dhybridrPage.mount(signal => {
-  const rosterFigure = document.querySelector('.developer-print');
-
-  for (const frame of rosterFigure.querySelectorAll('.portrait-frame')) {
+  for (const frame of document.querySelectorAll('.developer-print .portrait-frame')) {
     const photo = frame.querySelector('img');
     function showContour() {
       frame.classList.add('no-photo');

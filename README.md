@@ -1,6 +1,6 @@
 # dHybridR website
 
-This repository contains the static website for dHybridR, a relativistic hybrid particle-in-cell code. The homepage links to the build and first-run guides, publications, and developers.
+This repository contains the static website for dHybridR, a relativistic hybrid particle-in-cell code. The homepage links to the build and first-run guides, publications, and contributors.
 
 ## Run locally
 

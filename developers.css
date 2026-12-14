@@ -1,5 +1,5 @@
 #developers article { container-type: inline-size }
-.developer-print { margin-top: clamp(1.8rem, 5vh, 3.5rem) }
+.developer-print { margin-top: 1rem }
 .print-strips {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -23,13 +23,14 @@
 [data-person="miha"] { --slice: 33.333333% }
 [data-person="filippo"] { --slice: 66.666667%; --zoom: 1.55; --origin: 50% 40% }
 [data-person="colby"] { --slice: 100%; --focus: 80% 50% }
+[data-person="damiano"] { --zoom: 1.6; --origin: 41% 6% }
 .portrait-frame:empty, .portrait-frame.no-photo {
   background: #e7e9e4 url("assets/developers/shear-contours.webp") var(--slice, 50%) center / 400% auto no-repeat;
 }
 .person-name, .affiliation { display: block }
 .person-name { margin-top: .85rem; font-size: clamp(1.05rem, 2.4cqi, 1.5rem); letter-spacing: -.035em }
 .affiliation { margin-top: .15rem; font-size: .87rem; color: var(--muted) }
-.portrait-website { display: block; width: fit-content; margin-top: .15rem; font-size: .87rem; overflow-wrap: anywhere }
+.portrait-website { display: block; margin-top: .15rem; font-size: .87rem; overflow-wrap: anywhere }
 @container (max-width: 39rem) {
   .print-strips { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem }
   .person-name { margin-top: .5rem }
