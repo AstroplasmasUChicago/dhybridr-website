@@ -21,6 +21,8 @@ function clusterJob(machine, target, run) {
       launcher += polaris
         ? ' --depth=1 --cpu-bind depth ../machines/polaris/polaris-gpu-bind.sh'
         : ' ../machines/aurora/gpu_tile_compact.sh';
+    } else if (!polaris) {
+      launcher += ' ../machines/aurora/prefer_hbm.sh';
     }
     return {
       filename, launch: (polaris ? 'qsub -A YOUR_PROJECT ' : 'qsub ') + filename, queue: 'qstat -u "$USER"',
