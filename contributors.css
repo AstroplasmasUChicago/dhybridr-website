@@ -2,7 +2,7 @@
 .contributor-print { margin-top: 1rem }
 .print-strips {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1.45rem clamp(.65rem, 1.15vw, 1.35rem);
   list-style: none;
   margin: 0;
@@ -31,6 +31,9 @@
 .person-name { margin-top: .85rem; font-size: clamp(1.05rem, 2.4cqi, 1.5rem); letter-spacing: -.035em }
 .affiliation { margin-top: .15rem; font-size: .87rem; color: var(--muted) }
 .portrait-website { display: block; margin-top: .15rem; font-size: .87rem; overflow-wrap: anywhere }
+@container (max-width: 50rem) {
+  .print-strips { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
 @container (max-width: 39rem) {
   .print-strips { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem }
   .person-name { margin-top: .5rem }
